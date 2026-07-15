@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=No Icon Editor
+Exec=editor %F
+Terminal=false
+Categories=Utility;TextEditor;

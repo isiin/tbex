@@ -1,0 +1,37 @@
+[Desktop Entry]
+  Version=1.0
+  Type=Application
+#  Name=Messy Editor
+Name=Messy Editor@test
+  Name[ja]=汚いエディタ
+  Name[fr]=Éditeur Sale
+  # Exec="/home/user/bin/test.sh"
+#  Exec=env GTK_THEME=Adwaita "/opt/Messy Editor/bin/editor.sh" --focus --flags="foo=bar" %F
+Exec=/usr/bin/toolbox run -c test -- env GTK_THEME=Adwaita "/opt/Messy Editor/bin/editor.sh" --focus --flags="foo=bar" --myflg %F
+#  TryExec="/opt/Messy Editor/bin/editor.sh"
+  # Icon="/home/user/.icons/test.png"
+#  Icon=/opt/Messy Editor/resources/icon.png
+Icon=490af584e2df512cc01a7cbb57a7d6952348486ab9307aab3d35b0d8e55d3271-icon
+  Terminal=false
+  Categories=Utility;TextEditor;
+  MimeType=text/plain;
+  Actions=NewWindow;SafeMode;
+#  DBusActivatable=true
+
+[Desktop Action NewWindow]
+#  Name=New Window
+Name=New Window@test
+  Name[ja]=新しいウィンドウ
+#  Exec="/opt/Messy Editor/bin/editor.sh" --new-window
+Exec=/usr/bin/toolbox run -c test -- "/opt/Messy Editor/bin/editor.sh" --new-window --myflg
+#  Icon=/opt/Messy Editor/resources/icon2.png
+Icon=d2607bf32c3845a3379277d6244f77414bdb0331a8a1bc8fa8086fb35f58e526-icon2
+
+[Desktop Action SafeMode]
+#  Name=Safe Mode
+Name=Safe Mode@test
+#  Exec=env SAFE=1 "/opt/Messy Editor/bin/editor.sh" --safe-mode
+Exec=/usr/bin/toolbox run -c test -- env SAFE=1 "/opt/Messy Editor/bin/editor.sh" --safe-mode --myflg
+#  Icon=/opt/Messy Editor/resources/icon3.png
+Icon=34c0ccc690772467af83e98746e50513050e9efc29d0ef6db4067c044e7d1895-icon3
+

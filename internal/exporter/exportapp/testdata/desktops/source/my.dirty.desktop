@@ -1,0 +1,28 @@
+[Desktop Entry]
+  Version=1.0
+  Type=Application
+  Name=Messy Editor
+  Name[ja]=汚いエディタ
+  Name[fr]=Éditeur Sale
+  # Exec="/home/user/bin/test.sh"
+  Exec=env GTK_THEME=Adwaita "/opt/Messy Editor/bin/editor.sh" --focus --flags="foo=bar" %F
+  TryExec="/opt/Messy Editor/bin/editor.sh"
+  # Icon="/home/user/.icons/test.png"
+  Icon=/opt/Messy Editor/resources/icon.png
+  Terminal=false
+  Categories=Utility;TextEditor;
+  MimeType=text/plain;
+  Actions=NewWindow;SafeMode;
+  DBusActivatable=true
+
+[Desktop Action NewWindow]
+  Name=New Window
+  Name[ja]=新しいウィンドウ
+  Exec="/opt/Messy Editor/bin/editor.sh" --new-window
+  Icon=/opt/Messy Editor/resources/icon2.png
+
+[Desktop Action SafeMode]
+  Name=Safe Mode
+  Exec=env SAFE=1 "/opt/Messy Editor/bin/editor.sh" --safe-mode
+  Icon=/opt/Messy Editor/resources/icon3.png
+
