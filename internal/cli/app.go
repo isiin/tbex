@@ -19,12 +19,12 @@ func NewAppCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var cmd = &cobra.Command{
 		Use:     "app BIN_NAME",
 		Aliases: []string{"a"},
-		Short:   "Exports desktop and icon files of a GUI application from within a Toolbx container to the host.",
+		Short:   "Export desktop and icon files for an app in the current container",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if len(args) < 1 {
 				cmd.Help()
 				cmd.Println()
-				return fmt.Errorf("BIN_NAME is required")
+				return errors.New("BIN_NAME is required")
 			}
 			return cobra.ExactArgs(1)(cmd, args)
 		},
@@ -59,16 +59,16 @@ func NewAppCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 		"exclude",
 		"e",
 		[]string{},
-		"exclude desktop file name.\ne.g. tbex export app brave-browser --exclude com.brave")
+		"exclude specific desktop file name (e.g. tbex app brave-browser --exclude com.brave)")
 	cmd.Flags().StringVar(
 		&extraFlags,
 		"extra-flags",
 		"",
-		"extra flags to add to the Exec command")
+		"extra flags to append to the Exec line in the desktop file")
 	cmd.Flags().StringVar(
 		&exportLabel,
 		"export-label",
 		"",
-		"label to add to exported application name.\nUse \"none\" to disable.\nDefaults to (on $container_name)")
+		"label to append to the Name line; defaults to \" (on CONTAINER_NAME)\" if omitted; use \"none\" to disable")
 	return cmd
 }

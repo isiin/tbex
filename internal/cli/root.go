@@ -17,7 +17,7 @@ func NewRootCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var v bool
 	var cmd = &cobra.Command{
 		Use:           "tbex",
-		Short:         "A small utility that brings distrobox-export-like functionality to Toolbx.",
+		Short:         "A small utility that brings distrobox-export-like capabilities to Toolbx.",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Run: func(cmd *cobra.Command, args []string) {

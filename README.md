@@ -1,6 +1,6 @@
 # tbex
 
-A small utility that brings `distrobox-export`-like functionality to Toolbx.  
+A small utility that brings `distrobox-export`-like capabilities to Toolbx.
 This is a Proof of Concept (PoC) born from the ideas to realize [issue1018](https://github.com/containers/toolbox/issues/1018). While deeply respecting `distrobox-export`, this tool prioritizes architectural stability and simplicity, incorporating my own improvements.
 
 - Implemented as an independent, small binary rather than a Toolbx subcommand.
@@ -18,7 +18,7 @@ The name of the target binary to export.
 e.g., `firefox`, `brave-browser`
 
 #### flags
-- `-e, --exclude <string>`: Exclude specific desktop file names. (e.g., `tbex export app brave-browser --exclude com.brave`)
+- `-e, --exclude <string>`: Exclude specific desktop file names. (e.g., `tbex app brave-browser --exclude com.brave`)
 - `--export-label <string>`: Label to add to the exported application name. Use "none" to disable. Defaults to `(on $container_name)`.
 - `--extra-flags <string>`: Extra flags to add to the `Exec` command.
 

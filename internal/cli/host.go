@@ -18,7 +18,7 @@ func NewHostCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var cmd = &cobra.Command{
 		Use:     "host",
 		Aliases: []string{"h"},
-		Short:   "Management commands executed on the host",
+		Short:   "Manage exported items from the host",
 		Run: func(cmd *cobra.Command, args []string) {
 			cmd.Help()
 		},
@@ -35,7 +35,7 @@ func NewHostListCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var cmd = &cobra.Command{
 		Use:     "list",
 		Aliases: []string{"ls"},
-		Short:   "Lists exported items across all containers.",
+		Short:   "List exported items across all containers",
 		PreRunE: func(cmd *cobra.Command, args []string) error {
 			if cfg.IsInsideContainer {
 				return errors.New("this command be run outside a container")
@@ -59,7 +59,7 @@ func NewHostCleanCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var y bool
 	var cmd = &cobra.Command{
 		Use:   "clean CONTAINER_NAME",
-		Short: "Removes all exported files associated with the specified container.",
+		Short: "Remove all exported items from the specified container",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if len(args) < 1 {
 				cmd.Help()
@@ -94,6 +94,6 @@ func NewHostCleanCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 		"yes",
 		"y",
 		false,
-		"automatically answer yes for all questions")
+		"automatically answer yes for all confirmation prompts")
 	return cmd
 }

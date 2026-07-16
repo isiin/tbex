@@ -2,7 +2,6 @@ package cli
 
 import (
 	"errors"
-	"fmt"
 	"maps"
 	"slices"
 
@@ -17,12 +16,12 @@ func NewUnexportCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var cmd = &cobra.Command{
 		Use:     "unexport BIN_NAME|BIN_PATH",
 		Aliases: []string{"rm"},
-		Short:   "Removes the files exported to the host.",
+		Short:   "Remove an exported item from the current container",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if len(args) < 1 {
 				cmd.Help()
 				cmd.Println()
-				return fmt.Errorf("BIN_NAME or BIN_PATH is required")
+				return errors.New("BIN_NAME or BIN_PATH is required")
 			}
 			return cobra.ExactArgs(1)(cmd, args)
 		},

@@ -110,7 +110,7 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 
 	// update mimeinfo.cache
 	targetDir := filepath.Join(dataDir, "applications")
-	if err := container.RunHostCommand(ctx, os.Stdout, os.Stderr,
+	if err := container.RunHostCommand(ctx, nil, os.Stderr,
 		"update-desktop-database", targetDir); err != nil {
 		return fmt.Errorf("failed to update desktop database: %w", err)
 	}

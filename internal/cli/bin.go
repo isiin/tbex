@@ -19,12 +19,12 @@ func NewBinCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var cmd = &cobra.Command{
 		Use:     "bin BIN_PATH",
 		Aliases: []string{"b"},
-		Short:   "Creates a wrapper script for a command inside a Toolbx container under the host's $HOME/.local/bin.",
+		Short:   "Create a wrapper script for a command in the current container",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if len(args) < 1 {
 				cmd.Help()
 				cmd.Println()
-				return fmt.Errorf("BIN_PATH is required")
+				return errors.New("BIN_PATH is required")
 			}
 			return cobra.ExactArgs(1)(cmd, args)
 		},
@@ -57,16 +57,16 @@ func NewBinCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 		&exportPath,
 		"export-path",
 		"",
-		"path where to export the binary")
+		"directory path where the binary wrapper will be exported")
 	cmd.Flags().StringVar(
 		&extraFlags,
 		"extra-flags",
 		"",
-		"extra flags to add to the Exec command")
+		"extra flags to append to the wrapped command")
 	cmd.Flags().BoolVar(
 		&sudo,
 		"sudo",
 		false,
-		"specify if the exported command should be run as sudo")
+		"run the exported command with sudo inside the container")
 	return cmd
 }
