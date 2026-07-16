@@ -32,7 +32,8 @@ func NewRootCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 		},
 	}
 	cmd.AddCommand(
-		NewExportCmd(cfg, m),
+		NewAppCmd(cfg, m),
+		NewBinCmd(cfg, m),
 		NewUnexportCmd(cfg, m),
 		NewListCmd(cfg, m),
 		NewHostCmd(cfg, m),

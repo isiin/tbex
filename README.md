@@ -10,7 +10,7 @@ This is a Proof of Concept (PoC) born from the ideas to realize [issue1018](http
 - Designed to be used by adding the export directory to `$XDG_DATA_DIRS` manually (e.g., via `.bashrc`). Managing `$XDG_DATA_DIRS` is a chaotic territory in Linux where various tools fight over priority; attempting to automate this would overcomplicate the tool's design, so it is purposely left out of scope.
 
 ## Commands
-### tbex export app BIN_NAME [flags]
+### tbex app BIN_NAME [flags]
 Exports desktop and icon files of a GUI application from within a Toolbx container to the host.
 
 #### BIN_NAME
@@ -39,7 +39,7 @@ e.g., `firefox`, `brave-browser`
 - **Structure**: Placed into `icons` and `pixmaps` while preserving the original subdirectory tree structure.
 - **Absolute Path Icons**: Icons specified with an absolute path are renamed to `[SHA256Sum of the path]-[original icon name]` and placed directly into `pixmaps`.
 
-### tbex export bin BIN_PATH [flags]
+### tbex bin BIN_PATH [flags]
 Creates a wrapper script for a command inside a Toolbx container under the host's `$HOME/.local/bin`. 
 
 #### BIN_PATH
