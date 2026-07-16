@@ -3,9 +3,9 @@ package exportbin
 import (
 	"context"
 	"fmt"
+	"github.com/isiin/tbex/internal/manifest"
 	"os"
 	"path/filepath"
-	"github.com/isiin/tbex/internal/manifest"
 )
 
 type Param struct {

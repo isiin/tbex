@@ -3,11 +3,11 @@ package hostclean
 import (
 	"context"
 	"fmt"
+	"github.com/isiin/tbex/internal/manifest"
+	"github.com/isiin/tbex/internal/storage"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"github.com/isiin/tbex/internal/manifest"
-	"github.com/isiin/tbex/internal/storage"
 )
 
 type Param struct {

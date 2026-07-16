@@ -5,12 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/isiin/tbex/internal/fsutil"
+	"github.com/isiin/tbex/internal/storage"
 	"io"
 	"maps"
 	"os"
 	"slices"
-	"github.com/isiin/tbex/internal/fsutil"
-	"github.com/isiin/tbex/internal/storage"
 )
 
 type Manifest struct {

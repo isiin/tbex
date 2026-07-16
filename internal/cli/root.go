@@ -5,8 +5,7 @@ import (
 	"fmt"
 	"os"
 	"runtime/debug"
-	"strings"
-	"github.com/isiin/tbex/internal/container"
+
 	"github.com/isiin/tbex/internal/env"
 
 	"github.com/spf13/cobra"
@@ -49,24 +48,12 @@ func NewRootCmd(cfg *env.EnvConfig) *cobra.Command {
 
 func Execute(ctx context.Context) {
 
-	isInsideContainer := container.IsInsideContainer()
-	var contID = ""
-	if isInsideContainer {
-		c, err := container.GetContainerName()
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: failed to read container env: %v\n", err)
-			os.Exit(1)
-		}
-		contID = strings.TrimSpace(c)
-		if contID == "" {
-			fmt.Fprintf(os.Stderr, "Error: failed to get container name\n")
-			os.Exit(1)
-		}
+	cfg, err := env.New()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
 	}
-	cfg := &env.EnvConfig{
-		ContID:            contID,
-		IsInsideContainer: isInsideContainer,
-	}
+
 	if err := NewRootCmd(cfg).ExecuteContext(ctx); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)

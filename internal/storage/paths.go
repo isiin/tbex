@@ -1,8 +1,8 @@
 package storage
 
 import (
-	"path/filepath"
 	"github.com/isiin/tbex/internal/xdg"
+	"path/filepath"
 )
 
 func AppCacheDir() (string, error) {
