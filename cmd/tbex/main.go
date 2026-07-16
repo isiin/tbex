@@ -5,11 +5,11 @@ import (
 	"os"
 	"os/signal"
 
-	cmd "github.com/isiin/tbex/internal/cli"
+	"github.com/isiin/tbex/internal/cli"
 )
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	cmd.Execute(ctx)
+	cli.Execute(ctx)
 }
