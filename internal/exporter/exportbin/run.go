@@ -3,9 +3,10 @@ package exportbin
 import (
 	"context"
 	"fmt"
-	"github.com/isiin/tbex/internal/manifest"
 	"os"
 	"path/filepath"
+
+	"github.com/isiin/tbex/internal/manifest"
 )
 
 type Param struct {
@@ -61,7 +62,7 @@ func Run(ctx context.Context, param Param) error {
 		Type:  "bin",
 		Files: []string{targetPath},
 	}
-	if err := manifest.Save(m); err != nil {
+	if err := m.Save(); err != nil {
 		return err
 	}
 

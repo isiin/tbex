@@ -53,7 +53,7 @@ func Run(ctx context.Context, param Param) error {
 	if len(m.GetItems(param.ContID)) == 0 {
 		delete(m.Containers, param.ContID)
 	}
-	if err := manifest.Save(m); err != nil {
+	if err := m.Save(); err != nil {
 		return err
 	}
 	fmt.Printf("Successfully removed %s\n", param.Key)

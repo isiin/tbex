@@ -3,11 +3,12 @@ package hostclean
 import (
 	"context"
 	"fmt"
-	"github.com/isiin/tbex/internal/manifest"
-	"github.com/isiin/tbex/internal/storage"
 	"os"
 	"os/exec"
 	"path/filepath"
+
+	"github.com/isiin/tbex/internal/manifest"
+	"github.com/isiin/tbex/internal/storage"
 )
 
 type Param struct {
@@ -60,7 +61,7 @@ func Run(ctx context.Context, param Param) error {
 
 	// save manifest
 	delete(m.Containers, param.ContID)
-	if err := manifest.Save(m); err != nil {
+	if err := m.Save(); err != nil {
 		return err
 	}
 	fmt.Printf("Successfully removed %s\n", param.ContID)

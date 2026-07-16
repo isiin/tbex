@@ -5,12 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/isiin/tbex/internal/fsutil"
-	"github.com/isiin/tbex/internal/storage"
 	"io"
 	"maps"
 	"os"
 	"slices"
+
+	"github.com/isiin/tbex/internal/fsutil"
+	"github.com/isiin/tbex/internal/storage"
 )
 
 type Manifest struct {
@@ -52,7 +53,14 @@ func New() (*Manifest, error) {
 	return &m, nil
 }
 
-func Save(m *Manifest) error {
+func (m *Manifest) GetItems(contID string) Items {
+	if _, exists := m.Containers[contID]; !exists {
+		m.Containers[contID] = make(Items)
+	}
+	return m.Containers[contID]
+}
+
+func (m *Manifest) Save() error {
 	path, err := storage.ManifestPath()
 	if err != nil {
 		return err
@@ -69,13 +77,6 @@ func Save(m *Manifest) error {
 		return err
 	}
 	return f.Close()
-}
-
-func (m *Manifest) GetItems(contID string) Items {
-	if _, exists := m.Containers[contID]; !exists {
-		m.Containers[contID] = make(Items)
-	}
-	return m.Containers[contID]
 }
 
 func (items Items) RemoveItem(key string) error {
