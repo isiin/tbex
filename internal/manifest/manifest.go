@@ -9,12 +9,10 @@ import (
 	"maps"
 	"os"
 	"slices"
-
-	"github.com/isiin/tbex/internal/fsutil"
-	"github.com/isiin/tbex/internal/storage"
 )
 
 type Manifest struct {
+	path       string
 	Containers Containers `json:"toolboxes"`
 }
 
@@ -27,15 +25,12 @@ type Item struct {
 	Files []string `json:"files"`
 }
 
-func New() (*Manifest, error) {
-	path, err := storage.ManifestPath()
-	if err != nil {
-		return nil, fmt.Errorf("failed to locate manifest path: %w", err)
-	}
+func New(path string) (*Manifest, error) {
 	file, err := os.Open(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return &Manifest{
+				path:       path,
 				Containers: make(Containers),
 			}, nil
 		}
@@ -50,24 +45,21 @@ func New() (*Manifest, error) {
 	if m.Containers == nil {
 		m.Containers = make(Containers)
 	}
+	m.path = path
 	return &m, nil
 }
 
 func (m *Manifest) Save() error {
-	path, err := storage.ManifestPath()
+	f, err := os.OpenFile(m.path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
 	if err != nil {
-		return err
-	}
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
-	if err != nil {
-		return err
+		return fmt.Errorf("failed to open manifest: %w", err)
 	}
 	defer f.Close()
 
 	enc := json.NewEncoder(f)
 	enc.SetIndent("", "  ")
 	if err := enc.Encode(m); err != nil {
-		return err
+		return fmt.Errorf("failed to encode manifest: %w", err)
 	}
 	return f.Close()
 }
@@ -83,7 +75,7 @@ func (c Containers) AddItem(contID, key, itemType string, files []string) {
 	c.GetItems(contID)[key] = &Item{Type: itemType, Files: files}
 }
 
-func (c Containers) RemoveItem(contID, key string) error {
+func (c Containers) RemoveItem(contID, key string, removeFn func(string) error) error {
 	items := c.GetItems(contID)
 	i, exists := items[key]
 	if !exists {
@@ -102,7 +94,7 @@ func (c Containers) RemoveItem(contID, key string) error {
 
 	for _, f := range i.Files {
 		if _, used := usedMap[f]; !used {
-			if err := fsutil.RemoveIfExists(f); err != nil {
+			if err := removeFn(f); err != nil {
 				return err
 			}
 		}
@@ -114,25 +106,23 @@ func (c Containers) RemoveItem(contID, key string) error {
 	return nil
 }
 
-func (c Containers) RemoveItemAll(contID string) error {
+func (c Containers) RemoveItemAll(contID string, removeFn func(string) error) error {
 	items := c.GetItems(contID)
+
+	deleted := make(map[string]struct{})
 	for _, v := range items {
 		for _, f := range v.Files {
-			if err := fsutil.RemoveIfExists(f); err != nil {
+			if _, exists := deleted[f]; exists {
+				continue
+			}
+			if err := removeFn(f); err != nil {
 				return err
 			}
+			deleted[f] = struct{}{}
 		}
 	}
 	delete(c, contID)
 	return nil
-}
-
-func (c Containers) ListAll(w io.Writer, long bool) {
-	for _, contID := range slices.Sorted(maps.Keys(c)) {
-		fmt.Fprintf(w, "[%s]\n", contID)
-		c.List(contID, os.Stdout, long)
-		fmt.Fprintln(w)
-	}
 }
 
 func (c Containers) List(contID string, w io.Writer, long bool) {
@@ -152,5 +142,13 @@ func (c Containers) List(contID string, w io.Writer, long bool) {
 		} else {
 			fmt.Fprintln(w, k)
 		}
+	}
+}
+
+func (c Containers) ListAll(w io.Writer, long bool) {
+	for _, contID := range slices.Sorted(maps.Keys(c)) {
+		fmt.Fprintf(w, "[%s]\n", contID)
+		c.List(contID, w, long)
+		fmt.Fprintln(w)
 	}
 }

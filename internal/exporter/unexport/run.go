@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/isiin/tbex/internal/container"
+	"github.com/isiin/tbex/internal/fsutil"
 	"github.com/isiin/tbex/internal/manifest"
 	"github.com/isiin/tbex/internal/storage"
 )
@@ -26,7 +27,7 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 	itemType := item.Type
 
 	// remove exported files following manifest
-	if err := m.Containers.RemoveItem(param.ContID, param.Key); err != nil {
+	if err := m.Containers.RemoveItem(param.ContID, param.Key, fsutil.RemoveIfExists); err != nil {
 		return err
 	}
 

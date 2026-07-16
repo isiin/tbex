@@ -93,7 +93,7 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 	}
 
 	// delete files by manifest
-	if err := m.Containers.RemoveItem(param.ContID, param.BinName); err != nil {
+	if err := m.Containers.RemoveItem(param.ContID, param.BinName, fsutil.RemoveIfExists); err != nil {
 		return err
 	}
 

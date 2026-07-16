@@ -8,6 +8,7 @@ import (
 
 	"github.com/isiin/tbex/internal/env"
 	"github.com/isiin/tbex/internal/manifest"
+	"github.com/isiin/tbex/internal/storage"
 
 	"github.com/spf13/cobra"
 )
@@ -56,7 +57,12 @@ func Execute(ctx context.Context) {
 		os.Exit(1)
 	}
 
-	m, err := manifest.New()
+	path, err := storage.ManifestPath()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "failed to locate manifest path: %v\n", err)
+		os.Exit(1)
+	}
+	m, err := manifest.New(path)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
