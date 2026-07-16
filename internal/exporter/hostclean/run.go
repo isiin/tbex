@@ -16,15 +16,9 @@ type Param struct {
 	Yes    bool
 }
 
-func Run(ctx context.Context, param Param) error {
+func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 
-	m, err := manifest.New()
-	if err != nil {
-		return err
-	}
-
-	items := m.GetItems(param.ContID)
-	if len(items) == 0 {
+	if len(m.Containers.GetItems(param.ContID)) == 0 {
 		fmt.Println("Nothing to do")
 		return nil
 	}
@@ -39,15 +33,17 @@ func Run(ctx context.Context, param Param) error {
 		}
 	}
 
-	// remove all exported files
-	for k := range items {
-		if err := items.RemoveItem(k); err != nil {
-			fmt.Fprintf(os.Stderr, "Warning: failed to remove %s: %s\n", k, err)
-		}
+	// remove all exported files following manifest
+	if err := m.Containers.RemoveItemAll(param.ContID); err != nil {
+		return nil
+	}
+
+	// save manifest
+	if err := m.Save(); err != nil {
+		return err
 	}
 
 	// update mimeinfo.cache
-	// run update-desktop-database on host
 	dataDir, err := storage.ContDataDir(param.ContID)
 	if err != nil {
 		return err
@@ -59,11 +55,6 @@ func Run(ctx context.Context, param Param) error {
 		return fmt.Errorf("failed to update desktop database : %w", err)
 	}
 
-	// save manifest
-	delete(m.Containers, param.ContID)
-	if err := m.Save(); err != nil {
-		return err
-	}
 	fmt.Printf("Successfully removed %s\n", param.ContID)
 	return nil
 }

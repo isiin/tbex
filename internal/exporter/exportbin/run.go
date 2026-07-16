@@ -12,38 +12,38 @@ import (
 type Param struct {
 	ContID      string
 	BinPath     string
-	ExportPath  string
+	ExportDir   string
 	ExtraFlags  string
 	Sudo        bool
 	ToolboxPath string
 }
 
-func Run(ctx context.Context, param Param) error {
+func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 
-	// check exportPath
-	exportPath := param.ExportPath
-	if exportPath == "" {
+	// check export directory
+	exportDir := param.ExportDir
+	if exportDir == "" {
 		home, err := os.UserHomeDir()
 		if err != nil {
 			return err
 		}
-		exportPath = filepath.Join(home, ".local/bin")
+		exportDir = filepath.Join(home, ".local/bin")
 	}
-	if f, err := os.Stat(exportPath); err == nil {
+	if f, err := os.Stat(exportDir); err == nil {
 		if !f.IsDir() {
-			return fmt.Errorf("export path %s is not a directory", exportPath)
+			return fmt.Errorf("export path %s is not a directory", exportDir)
 		}
 	} else {
-		return fmt.Errorf("export path %s is invalid: %w", exportPath, err)
+		return fmt.Errorf("export path %s is invalid: %w", exportDir, err)
 	}
 
 	// check targetPath
-	targetPath := filepath.Join(exportPath, filepath.Base(param.BinPath))
+	targetPath := filepath.Join(exportDir, filepath.Base(param.BinPath))
 	if _, err := os.Lstat(targetPath); err == nil {
-		return fmt.Errorf("file %s already exists, please unexport or rename it", targetPath)
+		return fmt.Errorf("file %s already exists, please remove or unexport it", targetPath)
 	} else {
 		if !os.IsNotExist(err) {
-			return fmt.Errorf("target path %s is invalid: %w", exportPath, err)
+			return fmt.Errorf("target path %s is invalid: %w", exportDir, err)
 		}
 	}
 
@@ -53,15 +53,7 @@ func Run(ctx context.Context, param Param) error {
 	}
 
 	// save manifest
-	m, err := manifest.New()
-	if err != nil {
-		return err
-	}
-	items := m.GetItems(param.ContID)
-	items[param.BinPath] = &manifest.Item{
-		Type:  "bin",
-		Files: []string{targetPath},
-	}
+	m.Containers.AddItem(param.ContID, param.BinPath, "bin", []string{targetPath})
 	if err := m.Save(); err != nil {
 		return err
 	}

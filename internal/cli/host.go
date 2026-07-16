@@ -3,17 +3,18 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"maps"
+	"os"
+	"slices"
+
 	"github.com/isiin/tbex/internal/env"
 	"github.com/isiin/tbex/internal/exporter/hostclean"
-	"github.com/isiin/tbex/internal/exporter/hostlist"
 	"github.com/isiin/tbex/internal/manifest"
-	"maps"
-	"slices"
 
 	"github.com/spf13/cobra"
 )
 
-func NewHostCmd(cfg *env.EnvConfig) *cobra.Command {
+func NewHostCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var cmd = &cobra.Command{
 		Use:     "host",
 		Aliases: []string{"h"},
@@ -23,13 +24,13 @@ func NewHostCmd(cfg *env.EnvConfig) *cobra.Command {
 		},
 	}
 	cmd.AddCommand(
-		NewHostListCmd(cfg),
-		NewHostCleanCmd(cfg),
+		NewHostListCmd(cfg, m),
+		NewHostCleanCmd(cfg, m),
 	)
 	return cmd
 }
 
-func NewHostListCmd(cfg *env.EnvConfig) *cobra.Command {
+func NewHostListCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var l bool
 	var cmd = &cobra.Command{
 		Use:     "list",
@@ -41,11 +42,8 @@ func NewHostListCmd(cfg *env.EnvConfig) *cobra.Command {
 			}
 			return nil
 		},
-		RunE: func(cmd *cobra.Command, args []string) error {
-			return hostlist.Run(cmd.Context(),
-				hostlist.Param{
-					Long: l,
-				})
+		Run: func(cmd *cobra.Command, args []string) {
+			m.Containers.ListAll(os.Stdout, l)
 		},
 	}
 	cmd.Flags().BoolVarP(
@@ -57,7 +55,7 @@ func NewHostListCmd(cfg *env.EnvConfig) *cobra.Command {
 	return cmd
 }
 
-func NewHostCleanCmd(cfg *env.EnvConfig) *cobra.Command {
+func NewHostCleanCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var y bool
 	var cmd = &cobra.Command{
 		Use:   "clean CONTAINER_NAME",
@@ -73,9 +71,7 @@ func NewHostCleanCmd(cfg *env.EnvConfig) *cobra.Command {
 		ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 			var completions []string
 			if len(args) < 1 {
-				if m, err := manifest.New(); err == nil {
-					completions = slices.Collect(maps.Keys(m.Containers))
-				}
+				completions = slices.Collect(maps.Keys(m.Containers))
 			}
 			return completions, cobra.ShellCompDirectiveNoFileComp
 		},
@@ -86,7 +82,7 @@ func NewHostCleanCmd(cfg *env.EnvConfig) *cobra.Command {
 			return nil
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return hostclean.Run(cmd.Context(),
+			return hostclean.Run(cmd.Context(), m,
 				hostclean.Param{
 					ContID: args[0],
 					Yes:    y,

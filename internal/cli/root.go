@@ -7,11 +7,12 @@ import (
 	"runtime/debug"
 
 	"github.com/isiin/tbex/internal/env"
+	"github.com/isiin/tbex/internal/manifest"
 
 	"github.com/spf13/cobra"
 )
 
-func NewRootCmd(cfg *env.EnvConfig) *cobra.Command {
+func NewRootCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var v bool
 	var cmd = &cobra.Command{
 		Use:           "tbex",
@@ -31,10 +32,10 @@ func NewRootCmd(cfg *env.EnvConfig) *cobra.Command {
 		},
 	}
 	cmd.AddCommand(
-		NewExportCmd(cfg),
-		NewUnexportCmd(cfg),
-		NewListCmd(cfg),
-		NewHostCmd(cfg),
+		NewExportCmd(cfg, m),
+		NewUnexportCmd(cfg, m),
+		NewListCmd(cfg, m),
+		NewHostCmd(cfg, m),
 	)
 
 	cmd.Flags().BoolVarP(
@@ -54,7 +55,13 @@ func Execute(ctx context.Context) {
 		os.Exit(1)
 	}
 
-	if err := NewRootCmd(cfg).ExecuteContext(ctx); err != nil {
+	m, err := manifest.New()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+
+	if err := NewRootCmd(cfg, m).ExecuteContext(ctx); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}

@@ -3,15 +3,17 @@ package cli
 import (
 	"errors"
 	"fmt"
+
 	"github.com/isiin/tbex/internal/container"
 	"github.com/isiin/tbex/internal/env"
 	"github.com/isiin/tbex/internal/exporter/exportapp"
 	"github.com/isiin/tbex/internal/exporter/exportbin"
+	"github.com/isiin/tbex/internal/manifest"
 
 	"github.com/spf13/cobra"
 )
 
-func NewExportCmd(cfg *env.EnvConfig) *cobra.Command {
+func NewExportCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var cmd = &cobra.Command{
 		Use:     "export",
 		Aliases: []string{"ex"},
@@ -21,13 +23,13 @@ func NewExportCmd(cfg *env.EnvConfig) *cobra.Command {
 		},
 	}
 	cmd.AddCommand(
-		NewExportAppCmd(cfg),
-		NewExportBinCmd(cfg),
+		NewExportAppCmd(cfg, m),
+		NewExportBinCmd(cfg, m),
 	)
 	return cmd
 }
 
-func NewExportAppCmd(cfg *env.EnvConfig) *cobra.Command {
+func NewExportAppCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var exclude []string
 	var extraFlags string
 	var exportLabel string
@@ -57,7 +59,7 @@ func NewExportAppCmd(cfg *env.EnvConfig) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return exportapp.Run(cmd.Context(),
+			return exportapp.Run(cmd.Context(), m,
 				exportapp.Param{
 					ContID:      cfg.ContID,
 					BinName:     args[0],
@@ -88,7 +90,7 @@ func NewExportAppCmd(cfg *env.EnvConfig) *cobra.Command {
 	return cmd
 }
 
-func NewExportBinCmd(cfg *env.EnvConfig) *cobra.Command {
+func NewExportBinCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var exportPath string
 	var extraFlags string
 	var sudo bool
@@ -118,11 +120,11 @@ func NewExportBinCmd(cfg *env.EnvConfig) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return exportbin.Run(cmd.Context(),
+			return exportbin.Run(cmd.Context(), m,
 				exportbin.Param{
 					ContID:      cfg.ContID,
 					BinPath:     args[0],
-					ExportPath:  exportPath,
+					ExportDir:   exportPath,
 					ExtraFlags:  extraFlags,
 					Sudo:        sudo,
 					ToolboxPath: toolboxPath,

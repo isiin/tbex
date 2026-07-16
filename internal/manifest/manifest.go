@@ -30,7 +30,7 @@ type Item struct {
 func New() (*Manifest, error) {
 	path, err := storage.ManifestPath()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to locate manifest path: %w", err)
 	}
 	file, err := os.Open(path)
 	if err != nil {
@@ -39,25 +39,18 @@ func New() (*Manifest, error) {
 				Containers: make(Containers),
 			}, nil
 		}
-		return nil, err
+		return nil, fmt.Errorf("failed to open manifest: %w", err)
 	}
 	defer file.Close()
 
 	var m Manifest
 	if err := json.NewDecoder(file).Decode(&m); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to decode manifest: %w", err)
 	}
 	if m.Containers == nil {
 		m.Containers = make(Containers)
 	}
 	return &m, nil
-}
-
-func (m *Manifest) GetItems(contID string) Items {
-	if _, exists := m.Containers[contID]; !exists {
-		m.Containers[contID] = make(Items)
-	}
-	return m.Containers[contID]
 }
 
 func (m *Manifest) Save() error {
@@ -79,22 +72,72 @@ func (m *Manifest) Save() error {
 	return f.Close()
 }
 
-func (items Items) RemoveItem(key string) error {
+func (c Containers) GetItems(contID string) Items {
+	if _, exists := c[contID]; !exists {
+		c[contID] = make(Items)
+	}
+	return c[contID]
+}
+
+func (c Containers) AddItem(contID, key, itemType string, files []string) {
+	c.GetItems(contID)[key] = &Item{Type: itemType, Files: files}
+}
+
+func (c Containers) RemoveItem(contID, key string) error {
+	items := c.GetItems(contID)
 	i, exists := items[key]
 	if !exists {
 		return nil
 	}
+
+	usedMap := make(map[string]struct{})
+	for k, v := range items {
+		if k == key {
+			continue
+		}
+		for _, f := range v.Files {
+			usedMap[f] = struct{}{}
+		}
+	}
+
 	for _, f := range i.Files {
-		if err := fsutil.RemoveIfExists(f); err != nil {
-			return err
+		if _, used := usedMap[f]; !used {
+			if err := fsutil.RemoveIfExists(f); err != nil {
+				return err
+			}
 		}
 	}
 	delete(items, key)
+	if len(items) == 0 {
+		delete(c, contID)
+	}
 	return nil
 }
 
-func (items Items) List(w io.Writer, long bool) {
+func (c Containers) RemoveItemAll(contID string) error {
+	items := c.GetItems(contID)
+	for _, v := range items {
+		for _, f := range v.Files {
+			if err := fsutil.RemoveIfExists(f); err != nil {
+				return err
+			}
+		}
+	}
+	delete(c, contID)
+	return nil
+}
 
+func (c Containers) ListAll(w io.Writer, long bool) {
+	for _, contID := range slices.Sorted(maps.Keys(c)) {
+		fmt.Fprintf(w, "[%s]\n", contID)
+		c.List(contID, os.Stdout, long)
+		fmt.Fprintln(w)
+	}
+}
+
+func (c Containers) List(contID string, w io.Writer, long bool) {
+
+	items := c.GetItems(contID)
 	for _, k := range slices.SortedFunc(maps.Keys(items), func(a, b string) int {
 		if items[a].Type != items[b].Type {
 			return cmp.Compare(items[a].Type, items[b].Type)

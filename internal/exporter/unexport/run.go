@@ -16,27 +16,27 @@ type Param struct {
 	Key    string
 }
 
-func Run(ctx context.Context, param Param) error {
+func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 
-	m, err := manifest.New()
-	if err != nil {
-		return err
-	}
-
-	items := m.GetItems(param.ContID)
-	item, ok := items[param.Key]
+	item, ok := m.Containers.GetItems(param.ContID)[param.Key]
 	if !ok {
 		fmt.Println("Nothing to do")
 		return nil
 	}
+	itemType := item.Type
 
-	// remove exported files
-	if err := items.RemoveItem(param.Key); err != nil {
+	// remove exported files following manifest
+	if err := m.Containers.RemoveItem(param.ContID, param.Key); err != nil {
+		return err
+	}
+
+	// save manifest
+	if err := m.Save(); err != nil {
 		return err
 	}
 
 	// update mimeinfo.cache
-	if item.Type == "app" {
+	if itemType == "app" {
 		dataDir, err := storage.PrepareDataDir(param.ContID)
 		if err != nil {
 			return err
@@ -49,13 +49,6 @@ func Run(ctx context.Context, param Param) error {
 
 	}
 
-	// save manifest
-	if len(m.GetItems(param.ContID)) == 0 {
-		delete(m.Containers, param.ContID)
-	}
-	if err := m.Save(); err != nil {
-		return err
-	}
 	fmt.Printf("Successfully removed %s\n", param.Key)
 	return nil
 }

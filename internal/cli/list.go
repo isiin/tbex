@@ -2,13 +2,15 @@ package cli
 
 import (
 	"errors"
+	"os"
+
 	"github.com/isiin/tbex/internal/env"
-	"github.com/isiin/tbex/internal/exporter/list"
+	"github.com/isiin/tbex/internal/manifest"
 
 	"github.com/spf13/cobra"
 )
 
-func NewListCmd(cfg *env.EnvConfig) *cobra.Command {
+func NewListCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	var l bool
 	var cmd = &cobra.Command{
 		Use:     "list",
@@ -20,12 +22,8 @@ func NewListCmd(cfg *env.EnvConfig) *cobra.Command {
 			}
 			return nil
 		},
-		RunE: func(cmd *cobra.Command, args []string) error {
-			return list.Run(cmd.Context(),
-				list.Param{
-					ContID: cfg.ContID,
-					Long:   l,
-				})
+		Run: func(cmd *cobra.Command, args []string) {
+			m.Containers.List(cfg.ContID, os.Stdout, l)
 		},
 	}
 	cmd.Flags().BoolVarP(

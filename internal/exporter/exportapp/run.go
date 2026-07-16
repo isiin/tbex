@@ -27,7 +27,7 @@ type foundItem struct {
 	destRelPath string
 }
 
-func Run(ctx context.Context, param Param) error {
+func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 
 	// 1. find
 	if err := ctx.Err(); err != nil {
@@ -88,19 +88,12 @@ func Run(ctx context.Context, param Param) error {
 		return err
 	}
 
-	// Get manifest
-	m, err := manifest.New()
-	if err != nil {
-		return err
-	}
-
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 
 	// delete files by manifest
-	items := m.GetItems(param.ContID)
-	if err := items.RemoveItem(param.BinName); err != nil {
+	if err := m.Containers.RemoveItem(param.ContID, param.BinName); err != nil {
 		return err
 	}
 
@@ -123,10 +116,7 @@ func Run(ctx context.Context, param Param) error {
 	}
 
 	// Save manifest
-	items[param.BinName] = &manifest.Item{
-		Type:  "app",
-		Files: destPaths,
-	}
+	m.Containers.AddItem(param.ContID, param.BinName, "app", destPaths)
 	if err := m.Save(); err != nil {
 		return err
 	}
