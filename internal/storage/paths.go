@@ -1,16 +1,37 @@
 package storage
 
 import (
-	"github.com/isiin/tbex/internal/xdg"
+	"fmt"
+	"os"
 	"path/filepath"
 )
 
+var ContainerDataDirs = []string{
+	"/usr/local/share",
+	"/usr/share",
+}
+
+func UserCacheDir() (string, error) {
+	return os.UserCacheDir()
+}
+
+func UserDataDir() (string, error) {
+	if dataHome := os.Getenv("XDG_DATA_HOME"); dataHome != "" {
+		return dataHome, nil
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("failed to get $HOME: %w", err)
+	}
+	return filepath.Join(home, ".local", "share"), nil
+}
+
 func AppCacheDir() (string, error) {
-	return joinPath(xdg.UserCacheDir, "tbex")
+	return joinPath(UserCacheDir, "tbex")
 }
 
 func AppDataDir() (string, error) {
-	return joinPath(xdg.UserDataDir, "tbex")
+	return joinPath(UserDataDir, "tbex")
 }
 
 func ContCacheDir(contID string) (string, error) {

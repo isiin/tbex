@@ -10,7 +10,6 @@ import (
 	"github.com/isiin/tbex/internal/fsutil"
 	"github.com/isiin/tbex/internal/manifest"
 	"github.com/isiin/tbex/internal/storage"
-	"github.com/isiin/tbex/internal/xdg"
 )
 
 type Param struct {
@@ -35,7 +34,8 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 	}
 
 	// search desktop files
-	foundDesktops, desktopIcons, shareDir, err := findDesktopFiles(param.BinName, xdg.SystemDataDirs, param.Excludes)
+	foundDesktops, desktopIcons, shareDir, err := findDesktopFiles(
+		param.BinName, storage.ContainerDataDirs, param.Excludes)
 	if err != nil {
 		return err
 	}
