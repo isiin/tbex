@@ -19,7 +19,7 @@ type Param struct {
 
 func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 
-	if len(m.Containers.GetItems(param.ContID)) == 0 {
+	if len(m.Containers[param.ContID]) == 0 {
 		fmt.Println("Nothing to do")
 		return nil
 	}

@@ -28,7 +28,7 @@ func NewUnexportCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 		ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 			var completions []string
 			if len(args) < 1 {
-				items := m.Containers.GetItems(cfg.ContID)
+				items := m.Containers[cfg.ContID]
 				completions = slices.Collect(maps.Keys(items))
 			}
 			return completions, cobra.ShellCompDirectiveNoFileComp

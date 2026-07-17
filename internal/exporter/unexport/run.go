@@ -19,7 +19,7 @@ type Param struct {
 
 func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 
-	item, ok := m.Containers.GetItems(param.ContID)[param.Key]
+	item, ok := m.Containers[param.ContID][param.Key]
 	if !ok {
 		fmt.Println("Nothing to do")
 		return nil

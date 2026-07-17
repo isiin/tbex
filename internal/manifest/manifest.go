@@ -64,19 +64,15 @@ func (m *Manifest) Save() error {
 	return f.Close()
 }
 
-func (c Containers) GetItems(contID string) Items {
+func (c Containers) AddItem(contID, key, itemType string, files []string) {
 	if _, exists := c[contID]; !exists {
 		c[contID] = make(Items)
 	}
-	return c[contID]
-}
-
-func (c Containers) AddItem(contID, key, itemType string, files []string) {
-	c.GetItems(contID)[key] = &Item{Type: itemType, Files: files}
+	c[contID][key] = &Item{Type: itemType, Files: files}
 }
 
 func (c Containers) RemoveItem(contID, key string, removeFn func(string) error) error {
-	items := c.GetItems(contID)
+	items, exists := c[contID]
 	i, exists := items[key]
 	if !exists {
 		return nil
@@ -93,10 +89,11 @@ func (c Containers) RemoveItem(contID, key string, removeFn func(string) error) 
 	}
 
 	for _, f := range i.Files {
-		if _, used := usedMap[f]; !used {
-			if err := removeFn(f); err != nil {
-				return err
-			}
+		if _, used := usedMap[f]; used {
+			continue
+		}
+		if err := removeFn(f); err != nil {
+			return err
 		}
 	}
 	delete(items, key)
@@ -107,10 +104,13 @@ func (c Containers) RemoveItem(contID, key string, removeFn func(string) error) 
 }
 
 func (c Containers) RemoveItemAll(contID string, removeFn func(string) error) error {
-	items := c.GetItems(contID)
+	items, exists := c[contID]
+	if !exists {
+		return nil
+	}
 
 	deleted := make(map[string]struct{})
-	for _, v := range items {
+	for k, v := range items {
 		for _, f := range v.Files {
 			if _, exists := deleted[f]; exists {
 				continue
@@ -120,14 +120,18 @@ func (c Containers) RemoveItemAll(contID string, removeFn func(string) error) er
 			}
 			deleted[f] = struct{}{}
 		}
+		delete(items, k)
 	}
 	delete(c, contID)
 	return nil
 }
 
 func (c Containers) List(contID string, w io.Writer, long bool) {
+	items, exists := c[contID]
+	if !exists {
+		return
+	}
 
-	items := c.GetItems(contID)
 	for _, k := range slices.SortedFunc(maps.Keys(items), func(a, b string) int {
 		if items[a].Type != items[b].Type {
 			return cmp.Compare(items[a].Type, items[b].Type)
