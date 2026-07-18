@@ -36,3 +36,5 @@ build
 memo*
 review*
 
+# Added by goreleaser init:
+dist/
