@@ -57,11 +57,17 @@ func Execute(ctx context.Context) {
 		os.Exit(1)
 	}
 
+	if err := storage.PrepareAppDir(); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+
 	path, err := storage.ManifestPath()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to locate manifest path: %v\n", err)
 		os.Exit(1)
 	}
+
 	m, err := manifest.New(path)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
