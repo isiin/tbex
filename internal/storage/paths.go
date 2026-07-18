@@ -34,10 +34,6 @@ func AppDataDir() (string, error) {
 	return joinPath(UserDataDir, "tbex")
 }
 
-func ContCacheDir(contID string) (string, error) {
-	return joinPath(AppCacheDir, contID)
-}
-
 func ContDataDir(contID string) (string, error) {
 	return joinPath(AppDataDir, contID)
 }

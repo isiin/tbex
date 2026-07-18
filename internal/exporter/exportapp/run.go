@@ -26,7 +26,7 @@ type foundItem struct {
 	destRelPath string
 }
 
-func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
+func Run(ctx context.Context, m *manifest.Manifest, param Param) (err error) {
 
 	// 1. find
 	if err := ctx.Err(); err != nil {
@@ -52,14 +52,19 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 	}
 
 	// 2. exort
-	cacheDir, err := storage.PrepareCacheDir(param.ContID)
+	tempDir, err := storage.PrepareTempDir(param.ContID)
 	if err != nil {
 		return err
 	}
+	defer func() {
+		if err == nil {
+			os.RemoveAll(tempDir)
+		}
+	}()
 
 	// export icons to cache dir
 	for _, found := range foundIcons {
-		destPath := filepath.Join(cacheDir, found.destRelPath)
+		destPath := filepath.Join(tempDir, found.destRelPath)
 		if err := fsutil.CopyFile(found.srcPath, destPath); err != nil {
 			return err
 		}
@@ -67,7 +72,7 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 
 	// export desktop files to cache dir
 	for _, found := range foundDesktops {
-		destPath := filepath.Join(cacheDir, found.destRelPath)
+		destPath := filepath.Join(tempDir, found.destRelPath)
 		if err := rewriteAndSaveDesktopFile(param, found.srcPath, destPath); err != nil {
 			return err
 		}
@@ -75,7 +80,7 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 
 	// validate desktop files
 	for _, found := range foundDesktops {
-		destPath := filepath.Join(cacheDir, found.destRelPath)
+		destPath := filepath.Join(tempDir, found.destRelPath)
 		if err := container.RunHostCommand(ctx, nil, os.Stderr,
 			"desktop-file-validate", destPath); err != nil {
 			return fmt.Errorf("failed to validate desktop file: %w", err)
@@ -100,7 +105,7 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 	// copy files to data dir from cache dir
 	var destPaths []string
 	for _, found := range append(foundDesktops, foundIcons...) {
-		srcPath := filepath.Join(cacheDir, found.destRelPath)
+		srcPath := filepath.Join(tempDir, found.destRelPath)
 		destPath := filepath.Join(dataDir, found.destRelPath)
 		if err := fsutil.CopyFile(srcPath, destPath); err != nil {
 			return err
