@@ -119,7 +119,8 @@ func Test_New_failed_to_decode(t *testing.T) {
 	p := filepath.Join(d, "manifest.json")
 	data := []byte("a")
 
-	os.WriteFile(p, data, os.FileMode(os.O_CREATE))
+	err := os.WriteFile(p, data, os.FileMode(os.O_CREATE))
+	assert.NoError(err)
 
 	m, err := New(p)
 	assert.Nil(m)
@@ -233,11 +234,16 @@ func Test_Containers_RemoveItemAll_RemoveFunc(t *testing.T) {
 }
 
 func Test_Containers_Empty_Smoke(t *testing.T) {
+	assert := assert.New(t)
 	c := make(Containers)
 
 	c.AddItem("a", "b", "c", []string{})
-	c.RemoveItem("a", "b", func(string) error { return nil })
-	c.RemoveItemAll("a", func(string) error { return nil })
+
+	err := c.RemoveItem("a", "b", func(string) error { return nil })
+	assert.NoError(err)
+
+	err = c.RemoveItemAll("a", func(string) error { return nil })
+	assert.NoError(err)
 
 	c.List("a", io.Discard, false)
 	c.List("a", io.Discard, true)

@@ -73,6 +73,9 @@ func (c Containers) AddItem(contID, key, itemType string, files []string) {
 
 func (c Containers) RemoveItem(contID, key string, removeFn func(string) error) error {
 	items, exists := c[contID]
+	if !exists {
+		return nil
+	}
 	i, exists := items[key]
 	if !exists {
 		return nil

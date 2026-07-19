@@ -28,7 +28,7 @@ type foundItem struct {
 
 func Run(ctx context.Context, m *manifest.Manifest, param Param) (err error) {
 
-	// 1. find
+	// Phase1. find
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -41,8 +41,7 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) (err error) {
 	}
 
 	if len(foundDesktops) < 1 {
-		fmt.Printf("desktop file for %s not found\n", param.BinName)
-		return nil
+		return fmt.Errorf("desktop file for %s not found", param.BinName)
 	}
 
 	// search icons
@@ -51,18 +50,18 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) (err error) {
 		return err
 	}
 
-	// 2. exort
+	// Phase2. exort to cache dir
 	tempDir, err := storage.PrepareTempDir(param.ContID)
 	if err != nil {
 		return err
 	}
 	defer func() {
 		if err == nil {
-			os.RemoveAll(tempDir)
+			err = os.RemoveAll(tempDir)
 		}
 	}()
 
-	// export icons to cache dir
+	// export icons
 	for _, found := range foundIcons {
 		destPath := filepath.Join(tempDir, found.destRelPath)
 		if err := fsutil.CopyFile(found.srcPath, destPath); err != nil {
@@ -70,7 +69,7 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) (err error) {
 		}
 	}
 
-	// export desktop files to cache dir
+	// export desktop files
 	for _, found := range foundDesktops {
 		destPath := filepath.Join(tempDir, found.destRelPath)
 		if err := rewriteAndSaveDesktopFile(param, found.srcPath, destPath); err != nil {
@@ -78,16 +77,7 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) (err error) {
 		}
 	}
 
-	// validate desktop files
-	for _, found := range foundDesktops {
-		destPath := filepath.Join(tempDir, found.destRelPath)
-		if err := container.RunHostCommand(ctx, nil, os.Stderr,
-			"desktop-file-validate", destPath); err != nil {
-			return fmt.Errorf("failed to validate desktop file: %w", err)
-		}
-	}
-
-	// 3. commit
+	// Phase3. commit
 	dataDir, err := storage.PrepareDataDir(param.ContID)
 	if err != nil {
 		return err
@@ -113,26 +103,16 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) (err error) {
 		destPaths = append(destPaths, destPath)
 	}
 
-	// update mimeinfo.cache
-	targetDir := filepath.Join(dataDir, "applications")
-	if err := container.RunHostCommand(ctx, nil, os.Stderr,
-		"update-desktop-database", targetDir); err != nil {
-		return fmt.Errorf("failed to update desktop database: %w", err)
-	}
-
 	// Save manifest
 	m.Containers.AddItem(param.ContID, param.BinName, "app", destPaths)
 	if err := m.Save(); err != nil {
 		return err
 	}
 
-	fmt.Printf("Successfully exported %s\n", param.BinName)
-	for _, d := range destPaths {
-		fmt.Printf("- %s\n", d)
-	}
+	// run update-desktop-database
+	RunHostUpdateDesktopDatabase(ctx, param)
 
 	return nil
-
 }
 
 func rewriteAndSaveDesktopFile(param Param, src, dst string) error {
@@ -152,4 +132,17 @@ func rewriteAndSaveDesktopFile(param Param, src, dst string) error {
 		return err
 	}
 	return out.Close()
+}
+
+func RunHostUpdateDesktopDatabase(ctx context.Context, param Param) {
+	dataDir, err := storage.ContDataDir(param.ContID)
+	if err != nil {
+		return
+	}
+	targetDir := filepath.Join(dataDir, "applications")
+	if err := container.RunHostCommand(ctx, nil, os.Stderr,
+		"update-desktop-database", targetDir); err != nil {
+		fmt.Fprintf(os.Stderr, "Warning: failed to update desktop database: %s", err)
+	}
+
 }

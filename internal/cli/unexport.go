@@ -2,6 +2,7 @@ package cli
 
 import (
 	"errors"
+	"fmt"
 	"maps"
 	"slices"
 
@@ -19,7 +20,7 @@ func NewUnexportCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 		Short:   "Remove an exported item from the current container",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if len(args) < 1 {
-				cmd.Help()
+				_ = cmd.Help()
 				cmd.Println()
 				return errors.New("BIN_NAME or BIN_PATH is required")
 			}
@@ -40,11 +41,21 @@ func NewUnexportCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 			return nil
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return unexport.Run(cmd.Context(), m,
+			key := args[0]
+			item, exists := m.Containers[cfg.ContID][key]
+			if !exists {
+				return fmt.Errorf("%q for %s not exported", key, cfg.ContID)
+			}
+			if err := unexport.Run(cmd.Context(), m,
 				unexport.Param{
 					ContID: cfg.ContID,
-					Key:    args[0],
-				})
+					Key:    key,
+					Type:   item.Type,
+				}); err != nil {
+				return err
+			}
+			fmt.Printf("Successfully removed %s\n", key)
+			return nil
 		},
 	}
 	return cmd

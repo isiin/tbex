@@ -22,14 +22,14 @@ func NewRootCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 		SilenceErrors: true,
 		Run: func(cmd *cobra.Command, args []string) {
 			if v {
-				var version string = "unknown"
+				var version = "unknown"
 				if info, ok := debug.ReadBuildInfo(); ok {
 					version = info.Main.Version
 				}
 				fmt.Println("tbex", version)
 				return
 			}
-			cmd.Help()
+			_ = cmd.Help()
 		},
 	}
 	cmd.AddCommand(
@@ -51,7 +51,7 @@ func NewRootCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 
 func Execute(ctx context.Context) {
 
-	cfg, err := env.New()
+	cfg, err := env.New(ctx)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)

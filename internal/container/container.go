@@ -46,18 +46,19 @@ func GetContainerName() (string, error) {
 	return "", nil
 }
 
-func HasApp(appName string) bool {
-	if strings.ContainsAny(appName, `/`) {
+func HasApp(binName string) bool {
+	if strings.ContainsAny(binName, `/`) {
 		return false
 	}
-	path, err := exec.LookPath(appName)
+	path, err := exec.LookPath(binName)
 	if err != nil {
 		return false
 	}
-	if strings.HasPrefix(path, os.Getenv("HOME")) {
-		return false
+	home, err := os.UserHomeDir()
+	if err != nil || home == "" {
+		return true
 	}
-	return true
+	return !strings.HasPrefix(path, home)
 }
 
 func HasBin(binPath string) bool {
@@ -65,10 +66,11 @@ func HasBin(binPath string) bool {
 		return false
 	}
 	path := strings.TrimSpace(binPath)
-	if strings.HasPrefix(path, os.Getenv("HOME")) {
-		return false
+	home, err := os.UserHomeDir()
+	if err != nil || home == "" {
+		return true
 	}
-	return true
+	return !strings.HasPrefix(path, home)
 }
 
 func RunHostCommand(ctx context.Context, stdOut, stdErr io.Writer, args ...string) error {

@@ -20,7 +20,7 @@ func NewHostCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 		Aliases: []string{"h"},
 		Short:   "Manage exported items from the host",
 		Run: func(cmd *cobra.Command, args []string) {
-			cmd.Help()
+			_ = cmd.Help()
 		},
 	}
 	cmd.AddCommand(
@@ -62,7 +62,7 @@ func NewHostCleanCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 		Short: "Remove all exported items from the specified container",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if len(args) < 1 {
-				cmd.Help()
+				_ = cmd.Help()
 				cmd.Println()
 				return fmt.Errorf("CONTAINER_NAME is required")
 			}
@@ -82,11 +82,27 @@ func NewHostCleanCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 			return nil
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return hostclean.Run(cmd.Context(), m,
-				hostclean.Param{
-					ContID: args[0],
-					Yes:    y,
-				})
+			contID := args[0]
+			if _, exists := m.Containers[contID]; !exists {
+				return fmt.Errorf("no exported applications found for container %q", contID)
+			}
+			if !y {
+				fmt.Printf("Are you sure you want to remove all exported items for %s? (y/N): ", contID)
+				var answer string
+				if _, err := fmt.Scanln(&answer); err != nil {
+					return err
+				}
+				if answer != "y" && answer != "Y" {
+					fmt.Println("Canceled")
+					return nil
+				}
+			}
+			if err := hostclean.Run(cmd.Context(), m,
+				hostclean.Param{ContID: contID}); err != nil {
+				return err
+			}
+			fmt.Printf("Successfully removed %s\n", contID)
+			return nil
 		},
 	}
 	cmd.Flags().BoolVarP(

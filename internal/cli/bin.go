@@ -3,6 +3,8 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 
 	"github.com/isiin/tbex/internal/container"
 	"github.com/isiin/tbex/internal/env"
@@ -22,7 +24,7 @@ func NewBinCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 		Short:   "Create a wrapper script for a command in the current container",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if len(args) < 1 {
-				cmd.Help()
+				_ = cmd.Help()
 				cmd.Println()
 				return errors.New("BIN_PATH is required")
 			}
@@ -38,19 +40,27 @@ func NewBinCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 			return nil
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			toolboxPath, err := container.GetHostToolboxPath(cmd.Context())
+			binPath := args[0]
+			targetPath, err := validateExportBinPath(exportPath, binPath)
 			if err != nil {
 				return err
 			}
-			return exportbin.Run(cmd.Context(), m,
+			if err := exportbin.Run(cmd.Context(), m,
 				exportbin.Param{
 					ContID:      cfg.ContID,
-					BinPath:     args[0],
-					ExportDir:   exportPath,
+					BinPath:     binPath,
+					TargetPath:  targetPath,
 					ExtraFlags:  extraFlags,
 					Sudo:        sudo,
-					ToolboxPath: toolboxPath,
-				})
+					ToolboxPath: cfg.HostToolboxPath,
+				}); err != nil {
+				return err
+			}
+			fmt.Printf("Successfully exported %s\n", binPath)
+			for _, d := range m.Containers[cfg.ContID][binPath].Files {
+				fmt.Printf("- %s\n", d)
+			}
+			return nil
 		},
 	}
 	cmd.Flags().StringVar(
@@ -69,4 +79,35 @@ func NewBinCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 		false,
 		"run the exported command with sudo inside the container")
 	return cmd
+
+}
+
+func validateExportBinPath(exportPath, binPath string) (targetPath string, err error) {
+	if exportPath == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", err
+		}
+		exportPath = filepath.Join(home, ".local/bin")
+	}
+	targetPath = filepath.Join(exportPath, filepath.Base(binPath))
+
+	// check export directory
+	if f, err := os.Stat(exportPath); err == nil {
+		if !f.IsDir() {
+			return "", fmt.Errorf("export path %s is not a directory", exportPath)
+		}
+	} else {
+		return "", fmt.Errorf("export path %s is invalid: %w", exportPath, err)
+	}
+
+	// check targetPath
+	if _, err := os.Lstat(targetPath); err == nil {
+		return "", fmt.Errorf("file %s already exists, please remove or unexport it", targetPath)
+	} else {
+		if !os.IsNotExist(err) {
+			return "", fmt.Errorf("target path %s is invalid: %w", exportPath, err)
+		}
+	}
+	return targetPath, nil
 }

@@ -22,7 +22,7 @@ func NewAppCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 		Short:   "Export desktop and icon files for an app in the current container",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if len(args) < 1 {
-				cmd.Help()
+				_ = cmd.Help()
 				cmd.Println()
 				return errors.New("BIN_NAME is required")
 			}
@@ -38,19 +38,23 @@ func NewAppCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 			return nil
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			toolboxPath, err := container.GetHostToolboxPath(cmd.Context())
-			if err != nil {
-				return err
-			}
-			return exportapp.Run(cmd.Context(), m,
+			binName := args[0]
+			if err := exportapp.Run(cmd.Context(), m,
 				exportapp.Param{
 					ContID:      cfg.ContID,
-					BinName:     args[0],
+					BinName:     binName,
 					Excludes:    exclude,
 					ExtraFlags:  extraFlags,
 					ExportLabel: exportLabel,
-					ToolboxPath: toolboxPath,
-				})
+					ToolboxPath: cfg.HostToolboxPath,
+				}); err != nil {
+				return err
+			}
+			fmt.Printf("Successfully exported %s\n", binName)
+			for _, d := range m.Containers[cfg.ContID][binName].Files {
+				fmt.Printf("- %s\n", d)
+			}
+			return nil
 		},
 	}
 

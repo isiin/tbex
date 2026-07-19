@@ -32,9 +32,8 @@ go.work.sum
 # .vscode/
 
 # others
-build
+build/
+dist/
+.vscode
 memo*
 review*
-
-# Added by goreleaser init:
-dist/

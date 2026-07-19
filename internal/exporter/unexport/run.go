@@ -15,16 +15,10 @@ import (
 type Param struct {
 	ContID string
 	Key    string
+	Type   string
 }
 
 func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
-
-	item, ok := m.Containers[param.ContID][param.Key]
-	if !ok {
-		fmt.Println("Nothing to do")
-		return nil
-	}
-	itemType := item.Type
 
 	// remove exported files following manifest
 	if err := m.Containers.RemoveItem(param.ContID, param.Key, fsutil.RemoveIfExists); err != nil {
@@ -36,20 +30,23 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 		return err
 	}
 
-	// update mimeinfo.cache
-	if itemType == "app" {
-		dataDir, err := storage.PrepareDataDir(param.ContID)
-		if err != nil {
-			return err
-		}
-		targetDir := filepath.Join(dataDir, "applications")
-		if err := container.RunHostCommand(ctx, nil, os.Stderr,
-			"update-desktop-database", targetDir); err != nil {
-			return fmt.Errorf("failed to update desktop database: %w", err)
-		}
-
+	// run update-desktop-database
+	if param.Type == "app" {
+		RunHostUpdateDesktopDatabase(ctx, param)
 	}
 
-	fmt.Printf("Successfully removed %s\n", param.Key)
 	return nil
+}
+
+func RunHostUpdateDesktopDatabase(ctx context.Context, param Param) {
+	dataDir, err := storage.ContDataDir(param.ContID)
+	if err != nil {
+		return
+	}
+	targetDir := filepath.Join(dataDir, "applications")
+	if err := container.RunHostCommand(ctx, nil, os.Stderr,
+		"update-desktop-database", targetDir); err != nil {
+		fmt.Fprintf(os.Stderr, "Warning: failed to update desktop database: %s", err)
+	}
+
 }
