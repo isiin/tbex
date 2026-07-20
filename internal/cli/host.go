@@ -1,11 +1,13 @@
 package cli
 
 import (
+	"bufio"
 	"errors"
 	"fmt"
 	"maps"
 	"os"
 	"slices"
+	"strings"
 
 	"github.com/isiin/tbex/internal/env"
 	"github.com/isiin/tbex/internal/exporter"
@@ -88,10 +90,12 @@ func NewHostCleanCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 			}
 			if !y {
 				cmd.Printf("Are you sure you want to remove all exported items for %s? (y/N): ", contID)
-				var answer string
-				if _, err := fmt.Scanln(&answer); err != nil {
+				reader := bufio.NewReader(cmd.InOrStdin())
+				input, err := reader.ReadString('\n')
+				if err != nil {
 					return err
 				}
+				answer := strings.TrimSpace(input)
 				if answer != "y" && answer != "Y" {
 					cmd.Println("Canceled")
 					return nil
