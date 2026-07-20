@@ -19,7 +19,7 @@ func NewRootCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 		Use:           "tbex",
 		Short:         "A small utility that brings distrobox-export-like capabilities to Toolbx.",
 		SilenceUsage:  true,
-		SilenceErrors: true,
+		SilenceErrors: false,
 		Run: func(cmd *cobra.Command, _ []string) {
 			if v {
 				var version = "unknown"
@@ -74,7 +74,6 @@ func Execute(ctx context.Context) {
 	}
 
 	if err = NewRootCmd(env, m).ExecuteContext(ctx); err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
 }
