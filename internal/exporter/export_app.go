@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/isiin/tbex/internal/container"
 	"github.com/isiin/tbex/internal/exporter/appcore"
@@ -22,11 +23,25 @@ type ExportAppParam struct {
 	Excludes    []string
 }
 
-func ExportApp(ctx context.Context, m *manifest.Manifest, param ExportAppParam) (err error) {
-	containerDataDirs := []string{"/usr/local/share", "/usr/share"}
+func (p ExportAppParam) validate() error {
+	if strings.TrimSpace(p.ContID) == "" {
+		return fmt.Errorf("container ID is required")
+	}
+	if strings.TrimSpace(p.BinName) == "" {
+		return fmt.Errorf("bin name is required")
+	}
+	return nil
+}
+
+func ExportApp(ctx context.Context, m *manifest.Manifest, param ExportAppParam) error {
+	// validate parameter
+	if err := param.validate(); err != nil {
+		return err
+	}
 
 	// Phase1. find
 	// find desktop files
+	containerDataDirs := []string{"/usr/local/share", "/usr/share"}
 	foundDesktops, desktopIcons, desktopDataDir, err := appcore.FindDesktops(
 		param.BinName, containerDataDirs, param.Excludes)
 	if err != nil {

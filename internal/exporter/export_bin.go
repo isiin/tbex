@@ -2,7 +2,9 @@ package exporter
 
 import (
 	"context"
+	"fmt"
 	"os"
+	"strings"
 
 	"github.com/isiin/tbex/internal/exporter/bincore"
 	"github.com/isiin/tbex/internal/manifest"
@@ -17,7 +19,22 @@ type ExportBinParam struct {
 	Sudo        bool
 }
 
+func (p ExportBinParam) validate() error {
+	if strings.TrimSpace(p.ContID) == "" {
+		return fmt.Errorf("container ID is required")
+	}
+	if strings.TrimSpace(p.BinPath) == "" {
+		return fmt.Errorf("bin path is required")
+	}
+	return nil
+}
+
 func ExportBin(ctx context.Context, m *manifest.Manifest, param ExportBinParam) error {
+	// validate parameter
+	if err := param.validate(); err != nil {
+		return err
+	}
+
 	// check cancel
 	if err := ctx.Err(); err != nil {
 		return err

@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 
 	"github.com/isiin/tbex/internal/fsutil"
 	"github.com/isiin/tbex/internal/manifest"
@@ -13,6 +14,11 @@ import (
 )
 
 func HostClean(ctx context.Context, m *manifest.Manifest, contID string) error {
+	// validate parameter
+	if strings.TrimSpace(contID) == "" {
+		return fmt.Errorf("container ID is required")
+	}
+
 	// check cancel
 	if err := ctx.Err(); err != nil {
 		return err
