@@ -1,4 +1,4 @@
-package exportapp
+package appcore
 
 import (
 	"path/filepath"
@@ -19,40 +19,40 @@ func Test_FindCanonicalIcons(t *testing.T) {
 		name       string
 		searchPath string
 		icons      []string
-		expected   []foundItem
+		expected   []FoundItem
 	}{
 		{
 			name:       "find firefox icon by prefix",
 			searchPath: tp("/usr/share"),
 			icons:      []string{"firefox"},
-			expected: []foundItem{
+			expected: []FoundItem{
 				{
-					srcPath:     tp("/usr/share/icons/hicolor/16x16/apps/firefox.png"),
-					destRelPath: "icons/hicolor/16x16/apps/firefox.png",
+					SrcPath:     tp("/usr/share/icons/hicolor/16x16/apps/firefox.png"),
+					DestRelPath: "icons/hicolor/16x16/apps/firefox.png",
 				},
 				{
-					srcPath:     tp("/usr/share/icons/hicolor/22x22/apps/firefox.png"),
-					destRelPath: "icons/hicolor/22x22/apps/firefox.png",
+					SrcPath:     tp("/usr/share/icons/hicolor/22x22/apps/firefox.png"),
+					DestRelPath: "icons/hicolor/22x22/apps/firefox.png",
 				},
 				{
-					srcPath:     tp("/usr/share/icons/hicolor/24x24/apps/firefox.png"),
-					destRelPath: "icons/hicolor/24x24/apps/firefox.png",
+					SrcPath:     tp("/usr/share/icons/hicolor/24x24/apps/firefox.png"),
+					DestRelPath: "icons/hicolor/24x24/apps/firefox.png",
 				},
 				{
-					srcPath:     tp("/usr/share/icons/hicolor/256x256/apps/firefox.png"),
-					destRelPath: "icons/hicolor/256x256/apps/firefox.png",
+					SrcPath:     tp("/usr/share/icons/hicolor/256x256/apps/firefox.png"),
+					DestRelPath: "icons/hicolor/256x256/apps/firefox.png",
 				},
 				{
-					srcPath:     tp("/usr/share/icons/hicolor/32x32/apps/firefox.png"),
-					destRelPath: "icons/hicolor/32x32/apps/firefox.png",
+					SrcPath:     tp("/usr/share/icons/hicolor/32x32/apps/firefox.png"),
+					DestRelPath: "icons/hicolor/32x32/apps/firefox.png",
 				},
 				{
-					srcPath:     tp("/usr/share/icons/hicolor/48x48/apps/firefox.png"),
-					destRelPath: "icons/hicolor/48x48/apps/firefox.png",
+					SrcPath:     tp("/usr/share/icons/hicolor/48x48/apps/firefox.png"),
+					DestRelPath: "icons/hicolor/48x48/apps/firefox.png",
 				},
 				{
-					srcPath:     tp("/usr/share/icons/hicolor/symbolic/apps/firefox-symbolic.svg"),
-					destRelPath: "icons/hicolor/symbolic/apps/firefox-symbolic.svg",
+					SrcPath:     tp("/usr/share/icons/hicolor/symbolic/apps/firefox-symbolic.svg"),
+					DestRelPath: "icons/hicolor/symbolic/apps/firefox-symbolic.svg",
 				},
 			},
 		},
@@ -60,13 +60,13 @@ func Test_FindCanonicalIcons(t *testing.T) {
 			name:       "not found icons",
 			searchPath: tp("/usr/share"),
 			icons:      []string{"non-existence-icon"},
-			expected:   []foundItem{},
+			expected:   []FoundItem{},
 		},
 		{
 			name:       "non existent search path is ignored gracefully",
 			searchPath: tp("/non/existence/path"),
 			icons:      []string{"firefox"},
-			expected:   []foundItem{},
+			expected:   []FoundItem{},
 		},
 	}
 
@@ -92,7 +92,7 @@ func Test_FindAbsPathIcons(t *testing.T) {
 	tests := []struct {
 		name     string
 		icons    []string
-		expected []foundItem
+		expected []FoundItem
 	}{
 		// TODO
 		{
@@ -102,20 +102,20 @@ func Test_FindAbsPathIcons(t *testing.T) {
 				tp("/opt/Messy Editor/resources/icon2.png"),
 				tp("/opt/Messy Editor/resources/icon3.png"),
 			},
-			expected: []foundItem{
+			expected: []FoundItem{
 				{
-					srcPath: tp("/opt/Messy Editor/resources/icon.png"),
-					destRelPath: filepath.Join("pixmaps",
+					SrcPath: tp("/opt/Messy Editor/resources/icon.png"),
+					DestRelPath: filepath.Join("pixmaps",
 						CanonicalizeIconFileName(filepath.Join(root, "/opt/Messy Editor/resources/icon.png"))),
 				},
 				{
-					srcPath: tp("/opt/Messy Editor/resources/icon2.png"),
-					destRelPath: filepath.Join("pixmaps",
+					SrcPath: tp("/opt/Messy Editor/resources/icon2.png"),
+					DestRelPath: filepath.Join("pixmaps",
 						CanonicalizeIconFileName(filepath.Join(root, "/opt/Messy Editor/resources/icon2.png"))),
 				},
 				{
-					srcPath: tp("/opt/Messy Editor/resources/icon3.png"),
-					destRelPath: filepath.Join("pixmaps",
+					SrcPath: tp("/opt/Messy Editor/resources/icon3.png"),
+					DestRelPath: filepath.Join("pixmaps",
 						CanonicalizeIconFileName(filepath.Join(root, "/opt/Messy Editor/resources/icon3.png"))),
 				},
 			},
@@ -125,7 +125,7 @@ func Test_FindAbsPathIcons(t *testing.T) {
 			icons: []string{
 				tp("/opt/non-existence-path/icon.png"),
 			},
-			expected: []foundItem{},
+			expected: []FoundItem{},
 		},
 	}
 

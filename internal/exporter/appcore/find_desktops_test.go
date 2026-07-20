@@ -1,4 +1,4 @@
-package exportapp
+package appcore
 
 import (
 	"path/filepath"
@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func Test_FindDesktopFiles(t *testing.T) {
+func Test_FindDesktops(t *testing.T) {
 	assert := assert.New(t)
 	require := require.New(t)
 
@@ -21,7 +21,7 @@ func Test_FindDesktopFiles(t *testing.T) {
 		binName          string
 		shareDirs        []string
 		excludes         []string
-		expectedFounds   []foundItem
+		expectedFounds   []FoundItem
 		expectedIcons    []string
 		expectedShareDir string
 	}{
@@ -29,14 +29,14 @@ func Test_FindDesktopFiles(t *testing.T) {
 			name:      "find code desktop",
 			binName:   "code",
 			shareDirs: []string{tp("/usr/local/share"), tp("/usr/share")},
-			expectedFounds: []foundItem{
+			expectedFounds: []FoundItem{
 				{
-					srcPath:     tp("/usr/share/applications/code.desktop"),
-					destRelPath: "applications/code.desktop",
+					SrcPath:     tp("/usr/share/applications/code.desktop"),
+					DestRelPath: "applications/code.desktop",
 				},
 				{
-					srcPath:     tp("/usr/share/applications/code-url-handler.desktop"),
-					destRelPath: "applications/code-url-handler.desktop",
+					SrcPath:     tp("/usr/share/applications/code-url-handler.desktop"),
+					DestRelPath: "applications/code-url-handler.desktop",
 				},
 			},
 			expectedIcons:    []string{"vscode"},
@@ -47,10 +47,10 @@ func Test_FindDesktopFiles(t *testing.T) {
 			binName:   "brave-browser",
 			shareDirs: []string{tp("/usr/local/share"), tp("/usr/share")},
 			excludes:  []string{"com.brave", "brave-browser2"},
-			expectedFounds: []foundItem{
+			expectedFounds: []FoundItem{
 				{
-					srcPath:     tp("/usr/share/applications/brave-browser.desktop"),
-					destRelPath: "applications/brave-browser.desktop",
+					SrcPath:     tp("/usr/share/applications/brave-browser.desktop"),
+					DestRelPath: "applications/brave-browser.desktop",
 				},
 			},
 			expectedIcons:    []string{"brave-browser"},
@@ -60,10 +60,10 @@ func Test_FindDesktopFiles(t *testing.T) {
 			name:      "find tarball firefox desktop",
 			binName:   "firefox",
 			shareDirs: []string{tp("/usr/local/share"), tp("/usr/share")},
-			expectedFounds: []foundItem{
+			expectedFounds: []FoundItem{
 				{
-					srcPath:     tp("/usr/local/share/applications/firefox.desktop"),
-					destRelPath: "applications/firefox.desktop",
+					SrcPath:     tp("/usr/local/share/applications/firefox.desktop"),
+					DestRelPath: "applications/firefox.desktop",
 				},
 			},
 			expectedIcons: []string{
@@ -75,7 +75,7 @@ func Test_FindDesktopFiles(t *testing.T) {
 			name:             "not found desktop",
 			binName:          "non-existent-app",
 			shareDirs:        []string{tp("/usr/local/share"), tp("/usr/share")},
-			expectedFounds:   []foundItem{},
+			expectedFounds:   []FoundItem{},
 			expectedIcons:    []string{},
 			expectedShareDir: "",
 		},
@@ -83,10 +83,10 @@ func Test_FindDesktopFiles(t *testing.T) {
 			name:      "non existent search dir is ignored gracefully",
 			binName:   "firefox",
 			shareDirs: []string{tp("/non-existent-share"), tp("/usr/share")},
-			expectedFounds: []foundItem{
+			expectedFounds: []FoundItem{
 				{
-					srcPath:     tp("/usr/share/applications/org.mozilla.firefox.desktop"),
-					destRelPath: "applications/org.mozilla.firefox.desktop",
+					SrcPath:     tp("/usr/share/applications/org.mozilla.firefox.desktop"),
+					DestRelPath: "applications/org.mozilla.firefox.desktop",
 				},
 			},
 			expectedIcons:    []string{"firefox"},
@@ -96,7 +96,7 @@ func Test_FindDesktopFiles(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(_ *testing.T) {
-			found, icons, shareDir, err := findDesktopFiles(tt.binName, tt.shareDirs, tt.excludes)
+			found, icons, shareDir, err := FindDesktops(tt.binName, tt.shareDirs, tt.excludes)
 			require.NoError(err)
 			assert.Equal(tt.expectedShareDir, shareDir)
 			assert.ElementsMatch(tt.expectedIcons, icons)

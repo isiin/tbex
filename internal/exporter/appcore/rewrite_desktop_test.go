@@ -1,4 +1,4 @@
-package exportapp
+package appcore
 
 import (
 	"bytes"
@@ -9,13 +9,63 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func Test_RewriteDesktop(t *testing.T) {
+	assert := assert.New(t)
+	tests := []struct {
+		spec         RewriteDesktopSpec
+		sourcePath   string
+		expectedPath string
+		expectedErr  bool
+	}{
+		{
+			spec: RewriteDesktopSpec{ContID: "test", BinName: "brave-browser", ToolboxPath: "/usr/bin/toolbox",
+				ExtraFlags: "--enable-features=AcceleratedVideoEncoder,VaapiIgnoreDriverChecks"},
+			sourcePath:   "testdata/desktops/source/brave-browser.desktop",
+			expectedPath: "testdata/desktops/expected/brave-browser.desktop",
+		},
+		{
+			spec: RewriteDesktopSpec{ContID: "test", BinName: "firefox", ToolboxPath: "/usr/bin/toolbox",
+				ExportLabel: ExportLabelNone},
+			sourcePath:   "testdata/desktops/source/firefox.desktop",
+			expectedPath: "testdata/desktops/expected/firefox.desktop",
+		},
+		{
+			spec: RewriteDesktopSpec{ContID: "test", BinName: "editor", ToolboxPath: "/usr/bin/toolbox",
+				ExtraFlags: "--myflg", ExportLabel: "@test"},
+			sourcePath:   "testdata/desktops/source/my.dirty.desktop",
+			expectedPath: "testdata/desktops/expected/my.dirty.desktop",
+		},
+	}
+
+	for i, tt := range tests {
+		t.Run(fmt.Sprintf("case%d", i+1), func(t *testing.T) {
+			in, err1 := os.Open(tt.sourcePath)
+			if err1 != nil {
+				t.Fatalf("failed to open source path: %v", err1)
+			}
+			defer in.Close()
+
+			var out bytes.Buffer
+			if err := RewriteDesktop(tt.spec, in, &out); err != nil {
+				t.Fatalf("failed to open expected path: %v", err)
+			}
+
+			expected, err2 := os.ReadFile(tt.expectedPath)
+			if err2 != nil {
+				t.Fatalf("failed to open expected path: %v", err2)
+			}
+			assert.Equal(string(expected), out.String())
+		})
+	}
+}
+
 func Test_transformExec(t *testing.T) {
 	assert := assert.New(t)
 	tests := []struct {
 		value       string
 		contID      string
 		appName     string
-		flags       string
+		extraFlags  string
 		toolboxPath string
 		expected    string
 	}{
@@ -23,7 +73,7 @@ func Test_transformExec(t *testing.T) {
 			value:       "firefox %u",
 			contID:      "test",
 			appName:     "firefox",
-			flags:       "",
+			extraFlags:  "",
 			toolboxPath: "/usr/bin/toolbox",
 			expected:    "/usr/bin/toolbox run -c test -- firefox %u",
 		},
@@ -31,7 +81,7 @@ func Test_transformExec(t *testing.T) {
 			value:       "firefox --private-window %u",
 			contID:      "test",
 			appName:     "firefox",
-			flags:       "--new-instance",
+			extraFlags:  "--new-instance",
 			toolboxPath: "toolbox",
 			expected:    "toolbox run -c test -- firefox --private-window --new-instance %u",
 		},
@@ -39,7 +89,7 @@ func Test_transformExec(t *testing.T) {
 			value:       "firefox --private-window",
 			contID:      "test",
 			appName:     "firefox",
-			flags:       "--new-instance",
+			extraFlags:  "--new-instance",
 			toolboxPath: "/usr/local/bin/toolbox",
 			expected:    "/usr/local/bin/toolbox run -c test -- firefox --private-window --new-instance",
 		},
@@ -47,17 +97,17 @@ func Test_transformExec(t *testing.T) {
 			value:       "/usr/share/code/code %F",
 			contID:      "test",
 			appName:     "code",
-			flags:       "--user-data-dir '/var/home/user/work'",
+			extraFlags:  "--user-data-dir '/var/home/user/work'",
 			toolboxPath: "/usr/bin/toolbox",
 			expected:    "/usr/bin/toolbox run -c test -- /usr/share/code/code --user-data-dir '/var/home/user/work' %F",
 		},
 	}
 	for i, tt := range tests {
 		t.Run(fmt.Sprintf("case%d", i+1), func(_ *testing.T) {
-			ret := transformExec(tt.value, Param{
+			ret := transformExec(tt.value, RewriteDesktopSpec{
 				ContID:      tt.contID,
 				BinName:     tt.appName,
-				ExtraFlags:  tt.flags,
+				ExtraFlags:  tt.extraFlags,
 				ToolboxPath: tt.toolboxPath,
 			})
 			assert.Equal(tt.expected, ret)
@@ -79,7 +129,7 @@ func Test_transformName(t *testing.T) {
 	}
 	for i, tt := range tests {
 		t.Run(fmt.Sprintf("case%d", i+1), func(_ *testing.T) {
-			ret := transformName(tt.value, Param{
+			ret := transformName(tt.value, RewriteDesktopSpec{
 				ContID:      tt.contID,
 				ExportLabel: tt.label,
 			})
@@ -114,56 +164,6 @@ func Test_transformIcon(t *testing.T) {
 		t.Run(fmt.Sprintf("case%d", i+1), func(_ *testing.T) {
 			ret := transformIcon(tt.value)
 			assert.Equal(tt.expected, ret)
-		})
-	}
-}
-
-func Test_RewriteDesktopFile(t *testing.T) {
-	assert := assert.New(t)
-	tests := []struct {
-		param        Param
-		sourcePath   string
-		expectedPath string
-		expectedErr  bool
-	}{
-		{
-			param: Param{ContID: "test", BinName: "brave-browser", ToolboxPath: "/usr/bin/toolbox",
-				ExtraFlags: "--enable-features=AcceleratedVideoEncoder,VaapiIgnoreDriverChecks"},
-			sourcePath:   "testdata/desktops/source/brave-browser.desktop",
-			expectedPath: "testdata/desktops/expected/brave-browser.desktop",
-		},
-		{
-			param: Param{ContID: "test", BinName: "firefox", ToolboxPath: "/usr/bin/toolbox",
-				ExportLabel: "none"},
-			sourcePath:   "testdata/desktops/source/firefox.desktop",
-			expectedPath: "testdata/desktops/expected/firefox.desktop",
-		},
-		{
-			param: Param{ContID: "test", BinName: "editor", ToolboxPath: "/usr/bin/toolbox",
-				ExtraFlags: "--myflg", ExportLabel: "@test"},
-			sourcePath:   "testdata/desktops/source/my.dirty.desktop",
-			expectedPath: "testdata/desktops/expected/my.dirty.desktop",
-		},
-	}
-
-	for i, tt := range tests {
-		t.Run(fmt.Sprintf("case%d", i+1), func(t *testing.T) {
-			in, err1 := os.Open(tt.sourcePath)
-			if err1 != nil {
-				t.Fatalf("failed to open source path: %v", err1)
-			}
-			defer in.Close()
-
-			var out bytes.Buffer
-			if err := rewriteDesktopFile(tt.param, in, &out); err != nil {
-				t.Fatalf("failed to open expected path: %v", err)
-			}
-
-			expected, err2 := os.ReadFile(tt.expectedPath)
-			if err2 != nil {
-				t.Fatalf("failed to open expected path: %v", err2)
-			}
-			assert.Equal(string(expected), out.String())
 		})
 	}
 }

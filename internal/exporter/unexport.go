@@ -1,0 +1,35 @@
+package exporter
+
+import (
+	"context"
+	"os"
+
+	"github.com/isiin/tbex/internal/container"
+	"github.com/isiin/tbex/internal/fsutil"
+	"github.com/isiin/tbex/internal/manifest"
+)
+
+type UnexportParam struct {
+	ContID string
+	Key    string
+	Type   string
+}
+
+func Unexport(ctx context.Context, m *manifest.Manifest, param UnexportParam) error {
+	// remove exported files following manifest
+	if err := m.Containers.RemoveItem(param.ContID, param.Key, fsutil.RemoveIfExists); err != nil {
+		return err
+	}
+
+	// save manifest
+	if err := m.Save(); err != nil {
+		return err
+	}
+
+	// run update-desktop-database
+	if param.Type == "app" {
+		container.RunHostUpdateDesktopDatabase(ctx, param.ContID, os.Stderr)
+	}
+
+	return nil
+}

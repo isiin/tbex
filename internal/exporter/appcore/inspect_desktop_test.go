@@ -1,4 +1,4 @@
-package exportapp
+package appcore
 
 import (
 	"fmt"
@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_InspectDesktopFile(t *testing.T) {
+func Test_InspectDesktop(t *testing.T) {
 	assert := assert.New(t)
 	tests := []struct {
 		binName       string
@@ -91,7 +91,7 @@ func Test_InspectDesktopFile(t *testing.T) {
 			}
 			defer file.Close()
 
-			matched, icons, err := inspectDesktopFile(tt.binName, file)
+			matched, icons, err := InspectDesktop(tt.binName, file)
 			assert.Equal(tt.expected, matched)
 			assert.ElementsMatch(tt.expectedIcons, icons)
 			if tt.expectedErr {

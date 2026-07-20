@@ -8,7 +8,7 @@ import (
 	"slices"
 
 	"github.com/isiin/tbex/internal/env"
-	"github.com/isiin/tbex/internal/exporter/hostclean"
+	"github.com/isiin/tbex/internal/exporter"
 	"github.com/isiin/tbex/internal/manifest"
 
 	"github.com/spf13/cobra"
@@ -97,8 +97,7 @@ func NewHostCleanCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 					return nil
 				}
 			}
-			if err := hostclean.Run(cmd.Context(), m,
-				hostclean.Param{ContID: contID}); err != nil {
+			if err := exporter.HostClean(cmd.Context(), m, env.ContID); err != nil {
 				return err
 			}
 			cmd.Printf("Successfully removed %s\n", contID)

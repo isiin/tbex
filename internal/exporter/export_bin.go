@@ -1,13 +1,14 @@
-package exportbin
+package exporter
 
 import (
 	"context"
 	"os"
 
+	"github.com/isiin/tbex/internal/exporter/bincore"
 	"github.com/isiin/tbex/internal/manifest"
 )
 
-type Param struct {
+type ExportBinParam struct {
 	ContID      string
 	BinPath     string
 	TargetPath  string
@@ -16,7 +17,7 @@ type Param struct {
 	Sudo        bool
 }
 
-func Run(_ context.Context, m *manifest.Manifest, param Param) error {
+func ExportBin(_ context.Context, m *manifest.Manifest, param ExportBinParam) error {
 	// create a wrapper script from the template
 	if err := createScript(param); err != nil {
 		return err
@@ -31,7 +32,7 @@ func Run(_ context.Context, m *manifest.Manifest, param Param) error {
 	return nil
 }
 
-func createScript(param Param) error {
+func createScript(param ExportBinParam) error {
 	//nolint:gosec // The generated wrapper script requires execution permissions
 	file, err := os.OpenFile(param.TargetPath, os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0700)
 	if err != nil {
@@ -39,7 +40,13 @@ func createScript(param Param) error {
 	}
 	defer file.Close()
 
-	if err = writeScript(param, file); err != nil {
+	if err = bincore.WriteScript(bincore.ExportSpec{
+		ContID:      param.ContID,
+		BinPath:     param.BinPath,
+		ExtraFlags:  param.ExtraFlags,
+		Sudo:        param.Sudo,
+		ToolboxPath: param.ToolboxPath,
+	}, file); err != nil {
 		return err
 	}
 

@@ -1,4 +1,4 @@
-package exportbin
+package bincore
 
 import (
 	"bytes"
@@ -15,15 +15,15 @@ func Test_RewriteDesktopFile(t *testing.T) {
 	require := require.New(t)
 	tests := []struct {
 		expectedPath string
-		param        Param
+		spec         ExportSpec
 		expectedErr  bool
 	}{
 		{
-			param:        Param{ContID: "test01", BinPath: "/usr/bin/nvim", ToolboxPath: "/usr/bin/toolbox"},
+			spec:         ExportSpec{ContID: "test01", BinPath: "/usr/bin/nvim", ToolboxPath: "/usr/bin/toolbox"},
 			expectedPath: "testdata/expected1.sh",
 		},
 		{
-			param: Param{ContID: "test01", BinPath: "/usr/bin/dnf5", ToolboxPath: "toolbox",
+			spec: ExportSpec{ContID: "test01", BinPath: "/usr/bin/dnf5", ToolboxPath: "toolbox",
 				ExtraFlags: "-y upgrade", Sudo: true},
 			expectedPath: "testdata/expected2.sh",
 		},
@@ -32,7 +32,7 @@ func Test_RewriteDesktopFile(t *testing.T) {
 	for i, tt := range tests {
 		t.Run(fmt.Sprintf("case%d", i+1), func(_ *testing.T) {
 			var out bytes.Buffer
-			if err := writeScript(tt.param, &out); err != nil {
+			if err := WriteScript(tt.spec, &out); err != nil {
 				require.NoError(err)
 			}
 

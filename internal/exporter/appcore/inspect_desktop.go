@@ -1,4 +1,4 @@
-package exportapp
+package appcore
 
 import (
 	"bufio"
@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-func inspectDesktopFile(binName string, in io.Reader) (bool, []string, error) {
+func InspectDesktop(binName string, in io.Reader) (bool, []string, error) {
 	var iconSet = make(map[string]struct{}, 0)
 	matched := false
 	var icons []string

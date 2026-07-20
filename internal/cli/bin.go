@@ -8,7 +8,7 @@ import (
 
 	"github.com/isiin/tbex/internal/container"
 	"github.com/isiin/tbex/internal/env"
-	"github.com/isiin/tbex/internal/exporter/exportbin"
+	"github.com/isiin/tbex/internal/exporter"
 	"github.com/isiin/tbex/internal/manifest"
 
 	"github.com/spf13/cobra"
@@ -45,8 +45,8 @@ func NewBinCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if err = exportbin.Run(cmd.Context(), m,
-				exportbin.Param{
+			if err = exporter.ExportBin(cmd.Context(), m,
+				exporter.ExportBinParam{
 					ContID:      env.ContID,
 					BinPath:     binPath,
 					TargetPath:  targetPath,

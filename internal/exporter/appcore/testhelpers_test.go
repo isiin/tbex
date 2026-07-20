@@ -1,4 +1,4 @@
-package exportapp
+package appcore
 
 import (
 	"bufio"

@@ -7,7 +7,7 @@ import (
 	"slices"
 
 	"github.com/isiin/tbex/internal/env"
-	"github.com/isiin/tbex/internal/exporter/unexport"
+	"github.com/isiin/tbex/internal/exporter"
 	"github.com/isiin/tbex/internal/manifest"
 
 	"github.com/spf13/cobra"
@@ -46,8 +46,8 @@ func NewUnexportCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 			if !exists {
 				return fmt.Errorf("%q for %s not exported", key, env.ContID)
 			}
-			if err := unexport.Run(cmd.Context(), m,
-				unexport.Param{
+			if err := exporter.Unexport(cmd.Context(), m,
+				exporter.UnexportParam{
 					ContID: env.ContID,
 					Key:    key,
 					Type:   item.Type,

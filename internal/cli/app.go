@@ -6,7 +6,7 @@ import (
 
 	"github.com/isiin/tbex/internal/container"
 	"github.com/isiin/tbex/internal/env"
-	"github.com/isiin/tbex/internal/exporter/exportapp"
+	"github.com/isiin/tbex/internal/exporter"
 	"github.com/isiin/tbex/internal/manifest"
 
 	"github.com/spf13/cobra"
@@ -39,8 +39,8 @@ func NewAppCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			binName := args[0]
-			if err := exportapp.Run(cmd.Context(), m,
-				exportapp.Param{
+			if err := exporter.ExportApp(cmd.Context(), m,
+				exporter.ExportAppParam{
 					ContID:      env.ContID,
 					BinName:     binName,
 					Excludes:    exclude,

@@ -1,4 +1,4 @@
-package exportapp
+package appcore
 
 import (
 	"bufio"
@@ -11,9 +11,17 @@ import (
 
 var placeholderRegex = regexp.MustCompile(`%[fFuUiDdCcNnMvVkK]`)
 
-const NONE = "none"
+const ExportLabelNone = "none"
 
-func rewriteDesktopFile(param Param, in io.Reader, out io.Writer) (err error) {
+type RewriteDesktopSpec struct {
+	ContID      string
+	BinName     string
+	ExtraFlags  string
+	ExportLabel string
+	ToolboxPath string
+}
+
+func RewriteDesktop(param RewriteDesktopSpec, in io.Reader, out io.Writer) (err error) {
 	scanner := bufio.NewScanner(in)
 	writer := bufio.NewWriter(out)
 	defer func() {
@@ -37,7 +45,7 @@ func rewriteDesktopFile(param Param, in io.Reader, out io.Writer) (err error) {
 	return nil
 }
 
-func transformLine(line string, param Param) string {
+func transformLine(line string, param RewriteDesktopSpec) string {
 	ret := line + "\n"
 	if kv := strings.SplitN(line, "=", 2); len(kv) == 2 {
 		k := strings.TrimSpace(kv[0])
@@ -61,7 +69,7 @@ func transformLine(line string, param Param) string {
 	return ret
 }
 
-func transformExec(v string, param Param) string {
+func transformExec(v string, param RewriteDesktopSpec) string {
 	if param.ExtraFlags != "" {
 		loc := placeholderRegex.FindStringIndex(v)
 		if loc != nil {
@@ -77,9 +85,9 @@ func transformExec(v string, param Param) string {
 	return fmt.Sprintf("%s run -c %s -- %s", param.ToolboxPath, param.ContID, v)
 }
 
-func transformName(v string, param Param) string {
+func transformName(v string, param RewriteDesktopSpec) string {
 	switch strings.TrimSpace(param.ExportLabel) {
-	case NONE:
+	case ExportLabelNone:
 		return v
 	case "":
 		return fmt.Sprintf("%s (on %s)", v, param.ContID)

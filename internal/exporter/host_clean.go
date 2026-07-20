@@ -1,4 +1,4 @@
-package hostclean
+package exporter
 
 import (
 	"context"
@@ -12,13 +12,9 @@ import (
 	"github.com/isiin/tbex/internal/storage"
 )
 
-type Param struct {
-	ContID string
-}
-
-func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
+func HostClean(ctx context.Context, m *manifest.Manifest, contID string) error {
 	// remove all exported files following manifest
-	if err := m.Containers.RemoveItemAll(param.ContID, fsutil.RemoveIfExists); err != nil {
+	if err := m.Containers.RemoveItemAll(contID, fsutil.RemoveIfExists); err != nil {
 		return err
 	}
 
@@ -28,13 +24,13 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 	}
 
 	// run update-desktop-database
-	runUpdateDesktopDatabase(ctx, param)
+	runUpdateDesktopDatabase(ctx, contID)
 
 	return nil
 }
 
-func runUpdateDesktopDatabase(ctx context.Context, param Param) {
-	dataDir, err := storage.ContDataDir(param.ContID)
+func runUpdateDesktopDatabase(ctx context.Context, contID string) {
+	dataDir, err := storage.ContDataDir(contID)
 	if err != nil {
 		return
 	}

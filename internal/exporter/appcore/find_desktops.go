@@ -1,4 +1,4 @@
-package exportapp
+package appcore
 
 import (
 	"fmt"
@@ -9,8 +9,8 @@ import (
 	"strings"
 )
 
-func findDesktopFiles(binName string, dataDirs, excludes []string,
-) ([]foundItem, []string, string, error) {
+func FindDesktops(binName string, dataDirs, excludes []string,
+) ([]FoundItem, []string, string, error) {
 	iconSet := make(map[string]struct{})
 
 	for _, dir := range dataDirs {
@@ -27,8 +27,8 @@ func findDesktopFiles(binName string, dataDirs, excludes []string,
 }
 
 func scanDesktopDir(dataDir, binName string, excludes []string, iconSet map[string]struct{},
-) ([]foundItem, error) {
-	var founds []foundItem
+) ([]FoundItem, error) {
+	var founds []FoundItem
 
 	target := filepath.Join(dataDir, "applications")
 	entries, err := os.ReadDir(target)
@@ -62,8 +62,8 @@ func scanDesktopDir(dataDir, binName string, excludes []string, iconSet map[stri
 	return founds, nil
 }
 
-func inspect(searchBase, path, binName string) (*foundItem, []string, error) {
-	var found *foundItem
+func inspect(searchBase, path, binName string) (*FoundItem, []string, error) {
+	var found *FoundItem
 	var foundIcons []string
 
 	f, err := os.Open(path)
@@ -72,7 +72,7 @@ func inspect(searchBase, path, binName string) (*foundItem, []string, error) {
 	}
 	defer f.Close()
 
-	matched, foundIcons, insErr := inspectDesktopFile(binName, f)
+	matched, foundIcons, insErr := InspectDesktop(binName, f)
 	if insErr != nil {
 		return nil, nil, fmt.Errorf("failed to inspect %s: %w", path, insErr)
 	}
@@ -84,9 +84,9 @@ func inspect(searchBase, path, binName string) (*foundItem, []string, error) {
 	if relErr != nil {
 		return nil, nil, relErr
 	}
-	found = &foundItem{
-		srcPath:     path,
-		destRelPath: destination,
+	found = &FoundItem{
+		SrcPath:     path,
+		DestRelPath: destination,
 	}
 	return found, foundIcons, nil
 }

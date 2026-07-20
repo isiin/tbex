@@ -8,7 +8,10 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
+
+	"github.com/isiin/tbex/internal/storage"
 )
 
 func IsInsideContainer() bool {
@@ -95,4 +98,16 @@ func GetHostToolboxPath(ctx context.Context) (string, error) {
 		return "toolbox", nil
 	}
 	return path, nil
+}
+
+func RunHostUpdateDesktopDatabase(ctx context.Context, contID string, stdErr io.Writer) {
+	dataDir, err := storage.ContDataDir(contID)
+	if err != nil {
+		return
+	}
+	targetDir := filepath.Join(dataDir, "applications")
+	if err = RunHostCommand(ctx, nil, stdErr,
+		"update-desktop-database", targetDir); err != nil {
+		fmt.Fprintf(os.Stderr, "Warning: failed to update desktop database: %s", err)
+	}
 }

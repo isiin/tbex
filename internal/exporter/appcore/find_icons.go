@@ -1,4 +1,4 @@
-package exportapp
+package appcore
 
 import (
 	"errors"
@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func findIcons(dataDir string, icons []string) ([]foundItem, error) {
+func FindIcons(dataDir string, icons []string) ([]FoundItem, error) {
 	canonicalIcons, absPathIcons := devideIcons(icons)
 
 	foundCanonical, err := findCanonicalIcons(dataDir, canonicalIcons)
@@ -39,8 +39,8 @@ func devideIcons(icons []string) ([]string, []string) {
 	return canonicalIcons, absIcons
 }
 
-func findCanonicalIcons(dataDir string, icons []string) ([]foundItem, error) {
-	var founds []foundItem
+func findCanonicalIcons(dataDir string, icons []string) ([]FoundItem, error) {
+	var founds []FoundItem
 	if len(icons) < 1 {
 		return nil, nil
 	}
@@ -74,8 +74,8 @@ func newIconPattern(icons []string) (*regexp.Regexp, error) {
 	return re, err
 }
 
-func scanIconDir(dataDir, subDir string, re *regexp.Regexp) ([]foundItem, error) {
-	var founds []foundItem
+func scanIconDir(dataDir, subDir string, re *regexp.Regexp) ([]FoundItem, error) {
+	var founds []FoundItem
 
 	target := filepath.Join(dataDir, subDir)
 	walkErr := filepath.WalkDir(target, func(path string, d fs.DirEntry, err error) error {
@@ -92,9 +92,9 @@ func scanIconDir(dataDir, subDir string, re *regexp.Regexp) ([]foundItem, error)
 				if relErr != nil {
 					return relErr
 				}
-				founds = append(founds, foundItem{
-					srcPath:     path,
-					destRelPath: destination,
+				founds = append(founds, FoundItem{
+					SrcPath:     path,
+					DestRelPath: destination,
 				})
 			}
 		}
@@ -106,12 +106,12 @@ func scanIconDir(dataDir, subDir string, re *regexp.Regexp) ([]foundItem, error)
 	return founds, nil
 }
 
-func findAbsPathIcons(icons []string) ([]foundItem, error) {
+func findAbsPathIcons(icons []string) ([]FoundItem, error) {
 	if len(icons) < 1 {
 		return nil, nil
 	}
 
-	result := make([]foundItem, 0)
+	result := make([]FoundItem, 0)
 
 	for _, icon := range icons {
 		if filepath.IsAbs(icon) {
@@ -122,9 +122,9 @@ func findAbsPathIcons(icons []string) ([]foundItem, error) {
 				}
 				return nil, err
 			}
-			result = append(result, foundItem{
-				srcPath:     icon,
-				destRelPath: filepath.Join("pixmaps", CanonicalizeIconFileName(icon)),
+			result = append(result, FoundItem{
+				SrcPath:     icon,
+				DestRelPath: filepath.Join("pixmaps", CanonicalizeIconFileName(icon)),
 			})
 		}
 	}

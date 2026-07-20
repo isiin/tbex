@@ -1,4 +1,4 @@
-package exportbin
+package bincore
 
 import (
 	"embed"
@@ -9,7 +9,15 @@ import (
 //go:embed assets/template
 var templateFS embed.FS
 
-func writeScript(param Param, out io.Writer) error {
+type ExportSpec struct {
+	ContID      string
+	BinPath     string
+	ExtraFlags  string
+	ToolboxPath string
+	Sudo        bool
+}
+
+func WriteScript(param ExportSpec, out io.Writer) error {
 	tmpl, err := template.ParseFS(templateFS, "assets/template")
 	if err != nil {
 		return err
