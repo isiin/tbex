@@ -18,7 +18,7 @@ func NewListCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 		Short:   "List exported items from the current container",
 		PreRunE: func(_ *cobra.Command, _ []string) error {
 			if !env.IsInsideContainer {
-				return errors.New("this command be run inside a container")
+				return errors.New("this command must be run inside a container")
 			}
 			return nil
 		},

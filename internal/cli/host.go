@@ -40,7 +40,7 @@ func NewHostListCmd(cfg *env.Env, m *manifest.Manifest) *cobra.Command {
 		Short:   "List exported items across all containers",
 		PreRunE: func(_ *cobra.Command, _ []string) error {
 			if cfg.IsInsideContainer {
-				return errors.New("this command be run outside a container")
+				return errors.New("this command must be run outside a container")
 			}
 			return nil
 		},
@@ -79,7 +79,7 @@ func NewHostCleanCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 		},
 		PreRunE: func(_ *cobra.Command, _ []string) error {
 			if env.IsInsideContainer {
-				return errors.New("this command be run outside a container")
+				return errors.New("this command must be run outside a container")
 			}
 			return nil
 		},

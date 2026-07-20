@@ -2,6 +2,7 @@ package env
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -24,7 +25,7 @@ func New(ctx context.Context) (*Env, error) {
 		}
 		contID = strings.TrimSpace(c)
 		if contID == "" {
-			return nil, fmt.Errorf("failed to get container name: %w", err)
+			return nil, errors.New("failed to get container name")
 		}
 		p, err := container.GetHostToolboxPath(ctx)
 		if err != nil {

@@ -33,9 +33,9 @@ func (p ExportAppParam) validate() error {
 	return nil
 }
 
-func ExportApp(ctx context.Context, m *manifest.Manifest, param ExportAppParam) error {
+func ExportApp(ctx context.Context, m *manifest.Manifest, param ExportAppParam) (err error) {
 	// validate parameter
-	if err := param.validate(); err != nil {
+	if err = param.validate(); err != nil {
 		return err
 	}
 

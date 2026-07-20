@@ -30,7 +30,7 @@ func NewAppCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 		},
 		PreRunE: func(_ *cobra.Command, args []string) error {
 			if !env.IsInsideContainer {
-				return errors.New("this command be run inside a container")
+				return errors.New("this command must be run inside a container")
 			}
 			if !container.HasApp(args[0]) {
 				return fmt.Errorf("%s is not installed in the container", args[0])

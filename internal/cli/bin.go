@@ -32,7 +32,7 @@ func NewBinCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 		},
 		PreRunE: func(_ *cobra.Command, args []string) error {
 			if !env.IsInsideContainer {
-				return errors.New("this command be run inside a container")
+				return errors.New("this command must be run inside a container")
 			}
 			if !container.HasBin(args[0]) {
 				return fmt.Errorf("%s is not installed in the container", args[0])
@@ -82,7 +82,6 @@ func NewBinCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 }
 
 func validateExportBinPath(exportPath, binPath string) (string, error) {
-	var targetPath string
 	if exportPath == "" {
 		home, err := os.UserHomeDir()
 		if err != nil {
@@ -90,24 +89,24 @@ func validateExportBinPath(exportPath, binPath string) (string, error) {
 		}
 		exportPath = filepath.Join(home, ".local/bin")
 	}
-	targetPath = filepath.Join(exportPath, filepath.Base(binPath))
 
 	// check export directory
 	if f, err := os.Stat(exportPath); err == nil {
 		if !f.IsDir() {
-			return "", fmt.Errorf("export path %s is not a directory", exportPath)
+			return "", fmt.Errorf("export path %q is not a directory", exportPath)
 		}
 	} else {
-		return "", fmt.Errorf("export path %s is invalid: %w", exportPath, err)
+		return "", fmt.Errorf("export path %q is invalid: %w", exportPath, err)
 	}
 
 	// check targetPath
+	targetPath := filepath.Join(exportPath, filepath.Base(binPath))
 	_, err := os.Lstat(targetPath)
 	if err == nil {
-		return "", fmt.Errorf("file %s already exists, please remove or unexport it", targetPath)
+		return "", fmt.Errorf("file %q already exists, please remove or unexport it", targetPath)
 	}
 	if !os.IsNotExist(err) {
-		return "", fmt.Errorf("target path %s is invalid: %w", exportPath, err)
+		return "", fmt.Errorf("target path %q is invalid: %w", targetPath, err)
 	}
 	return targetPath, nil
 }
