@@ -43,6 +43,6 @@ func runUpdateDesktopDatabase(ctx context.Context, contID string) {
 	cmd := exec.CommandContext(ctx, "update-desktop-database", targetDir)
 	cmd.Stderr = os.Stderr
 	if err = cmd.Run(); err != nil {
-		fmt.Fprintf(os.Stderr, "Warning: failed to update desktop database: %s", err)
+		fmt.Fprintf(os.Stderr, "Warning: failed to update desktop database: %s\n", err)
 	}
 }

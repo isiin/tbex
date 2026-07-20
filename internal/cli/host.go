@@ -97,7 +97,7 @@ func NewHostCleanCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 					return nil
 				}
 			}
-			if err := exporter.HostClean(cmd.Context(), m, env.ContID); err != nil {
+			if err := exporter.HostClean(cmd.Context(), m, contID); err != nil {
 				return err
 			}
 			cmd.Printf("Successfully removed %s\n", contID)

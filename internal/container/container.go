@@ -108,6 +108,6 @@ func RunHostUpdateDesktopDatabase(ctx context.Context, contID string, stdErr io.
 	targetDir := filepath.Join(dataDir, "applications")
 	if err = RunHostCommand(ctx, nil, stdErr,
 		"update-desktop-database", targetDir); err != nil {
-		fmt.Fprintf(os.Stderr, "Warning: failed to update desktop database: %s", err)
+		fmt.Fprintf(os.Stderr, "Warning: failed to update desktop database: %s\n", err)
 	}
 }
