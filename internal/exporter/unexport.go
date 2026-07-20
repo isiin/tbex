@@ -16,6 +16,11 @@ type UnexportParam struct {
 }
 
 func Unexport(ctx context.Context, m *manifest.Manifest, param UnexportParam) error {
+	// check cancel
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
 	// remove exported files following manifest
 	if err := m.Containers.RemoveItem(param.ContID, param.Key, fsutil.RemoveIfExists); err != nil {
 		return err

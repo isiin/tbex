@@ -13,6 +13,11 @@ import (
 )
 
 func HostClean(ctx context.Context, m *manifest.Manifest, contID string) error {
+	// check cancel
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
 	// remove all exported files following manifest
 	if err := m.Containers.RemoveItemAll(contID, fsutil.RemoveIfExists); err != nil {
 		return err

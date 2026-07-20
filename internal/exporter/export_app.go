@@ -76,6 +76,7 @@ func ExportApp(ctx context.Context, m *manifest.Manifest, param ExportAppParam) 
 		return err
 	}
 
+	// check cancel
 	if err = ctx.Err(); err != nil {
 		return err
 	}

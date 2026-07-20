@@ -17,7 +17,12 @@ type ExportBinParam struct {
 	Sudo        bool
 }
 
-func ExportBin(_ context.Context, m *manifest.Manifest, param ExportBinParam) error {
+func ExportBin(ctx context.Context, m *manifest.Manifest, param ExportBinParam) error {
+	// check cancel
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
 	// create a wrapper script from the template
 	if err := createScript(param); err != nil {
 		return err
