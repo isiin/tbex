@@ -14,12 +14,12 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func NewHostCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
+func NewHostCmd(cfg *env.Env, m *manifest.Manifest) *cobra.Command {
 	var cmd = &cobra.Command{
 		Use:     "host",
 		Aliases: []string{"h"},
 		Short:   "Manage exported items from the host",
-		Run: func(cmd *cobra.Command, args []string) {
+		Run: func(cmd *cobra.Command, _ []string) {
 			_ = cmd.Help()
 		},
 	}
@@ -30,19 +30,19 @@ func NewHostCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	return cmd
 }
 
-func NewHostListCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
+func NewHostListCmd(cfg *env.Env, m *manifest.Manifest) *cobra.Command {
 	var l bool
 	var cmd = &cobra.Command{
 		Use:     "list",
 		Aliases: []string{"ls"},
 		Short:   "List exported items across all containers",
-		PreRunE: func(cmd *cobra.Command, args []string) error {
+		PreRunE: func(_ *cobra.Command, _ []string) error {
 			if cfg.IsInsideContainer {
 				return errors.New("this command be run outside a container")
 			}
 			return nil
 		},
-		Run: func(cmd *cobra.Command, args []string) {
+		Run: func(_ *cobra.Command, _ []string) {
 			m.Containers.ListAll(os.Stdout, l)
 		},
 	}
@@ -55,7 +55,7 @@ func NewHostListCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 	return cmd
 }
 
-func NewHostCleanCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
+func NewHostCleanCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 	var y bool
 	var cmd = &cobra.Command{
 		Use:   "clean CONTAINER_NAME",
@@ -64,19 +64,19 @@ func NewHostCleanCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 			if len(args) < 1 {
 				_ = cmd.Help()
 				cmd.Println()
-				return fmt.Errorf("CONTAINER_NAME is required")
+				return errors.New("CONTAINER_NAME is required")
 			}
 			return cobra.ExactArgs(1)(cmd, args)
 		},
-		ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
+		ValidArgsFunction: func(_ *cobra.Command, args []string, _ string) ([]string, cobra.ShellCompDirective) {
 			var completions []string
 			if len(args) < 1 {
 				completions = slices.Collect(maps.Keys(m.Containers))
 			}
 			return completions, cobra.ShellCompDirectiveNoFileComp
 		},
-		PreRunE: func(cmd *cobra.Command, args []string) error {
-			if cfg.IsInsideContainer {
+		PreRunE: func(_ *cobra.Command, _ []string) error {
+			if env.IsInsideContainer {
 				return errors.New("this command be run outside a container")
 			}
 			return nil
@@ -87,13 +87,13 @@ func NewHostCleanCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 				return fmt.Errorf("no exported applications found for container %q", contID)
 			}
 			if !y {
-				fmt.Printf("Are you sure you want to remove all exported items for %s? (y/N): ", contID)
+				cmd.Printf("Are you sure you want to remove all exported items for %s? (y/N): ", contID)
 				var answer string
 				if _, err := fmt.Scanln(&answer); err != nil {
 					return err
 				}
 				if answer != "y" && answer != "Y" {
-					fmt.Println("Canceled")
+					cmd.Println("Canceled")
 					return nil
 				}
 			}
@@ -101,7 +101,7 @@ func NewHostCleanCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 				hostclean.Param{ContID: contID}); err != nil {
 				return err
 			}
-			fmt.Printf("Successfully removed %s\n", contID)
+			cmd.Printf("Successfully removed %s\n", contID)
 			return nil
 		},
 	}

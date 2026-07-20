@@ -53,7 +53,7 @@ func Test_transformExec(t *testing.T) {
 		},
 	}
 	for i, tt := range tests {
-		t.Run(fmt.Sprintf("case%d", i+1), func(t *testing.T) {
+		t.Run(fmt.Sprintf("case%d", i+1), func(_ *testing.T) {
 			ret := transformExec(tt.value, Param{
 				ContID:      tt.contID,
 				BinName:     tt.appName,
@@ -62,9 +62,7 @@ func Test_transformExec(t *testing.T) {
 			})
 			assert.Equal(tt.expected, ret)
 		})
-
 	}
-
 }
 
 func Test_transformName(t *testing.T) {
@@ -80,16 +78,14 @@ func Test_transformName(t *testing.T) {
 		{value: "Firefox", contID: "test", label: "none", expected: "Firefox"},
 	}
 	for i, tt := range tests {
-		t.Run(fmt.Sprintf("case%d", i+1), func(t *testing.T) {
+		t.Run(fmt.Sprintf("case%d", i+1), func(_ *testing.T) {
 			ret := transformName(tt.value, Param{
 				ContID:      tt.contID,
 				ExportLabel: tt.label,
 			})
 			assert.Equal(tt.expected, ret)
 		})
-
 	}
-
 }
 
 func Test_transformIcon(t *testing.T) {
@@ -115,12 +111,11 @@ func Test_transformIcon(t *testing.T) {
 		},
 	}
 	for i, tt := range tests {
-		t.Run(fmt.Sprintf("case%d", i+1), func(t *testing.T) {
+		t.Run(fmt.Sprintf("case%d", i+1), func(_ *testing.T) {
 			ret := transformIcon(tt.value)
 			assert.Equal(tt.expected, ret)
 		})
 	}
-
 }
 
 func Test_RewriteDesktopFile(t *testing.T) {

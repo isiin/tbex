@@ -10,7 +10,7 @@ func PrepareAppDir() error {
 	if err != nil {
 		return fmt.Errorf("failed to locate tbex cache dir: %w", err)
 	}
-	if err := os.MkdirAll(cacheDir, 0755); err != nil {
+	if err = os.MkdirAll(cacheDir, 0750); err != nil {
 		return fmt.Errorf("failed to create tbex cache dir: %w", err)
 	}
 
@@ -18,7 +18,7 @@ func PrepareAppDir() error {
 	if err != nil {
 		return fmt.Errorf("failed to locate tbex data dir: %w", err)
 	}
-	if err := os.MkdirAll(dataDir, 0755); err != nil {
+	if err = os.MkdirAll(dataDir, 0750); err != nil {
 		return fmt.Errorf("failed to create tbex data dir: %w", err)
 	}
 	return nil
@@ -41,7 +41,7 @@ func PrepareDataDir(contID string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("failed to locate data dir: %w", err)
 	}
-	if err := os.MkdirAll(dir, 0755); err != nil {
+	if err = os.MkdirAll(dir, 0750); err != nil {
 		return "", fmt.Errorf("failed to create data dir: %w", err)
 	}
 	return dir, nil

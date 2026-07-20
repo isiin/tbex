@@ -23,10 +23,9 @@ func Test_CanonicalizeIconFileName(t *testing.T) {
 		},
 	}
 	for i, tt := range tests {
-		t.Run(fmt.Sprintf("case%d", i+1), func(t *testing.T) {
+		t.Run(fmt.Sprintf("case%d", i+1), func(_ *testing.T) {
 			actual := CanonicalizeIconFileName(tt.fullPath)
 			assert.Equal(tt.expected, actual)
 		})
 	}
-
 }

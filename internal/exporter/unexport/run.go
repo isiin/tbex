@@ -19,7 +19,6 @@ type Param struct {
 }
 
 func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
-
 	// remove exported files following manifest
 	if err := m.Containers.RemoveItem(param.ContID, param.Key, fsutil.RemoveIfExists); err != nil {
 		return err
@@ -44,9 +43,8 @@ func RunHostUpdateDesktopDatabase(ctx context.Context, param Param) {
 		return
 	}
 	targetDir := filepath.Join(dataDir, "applications")
-	if err := container.RunHostCommand(ctx, nil, os.Stderr,
+	if err = container.RunHostCommand(ctx, nil, os.Stderr,
 		"update-desktop-database", targetDir); err != nil {
 		fmt.Fprintf(os.Stderr, "Warning: failed to update desktop database: %s", err)
 	}
-
 }

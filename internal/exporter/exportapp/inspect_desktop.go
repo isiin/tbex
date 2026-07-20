@@ -8,9 +8,10 @@ import (
 	"strings"
 )
 
-func inspectDesktopFile(binName string, in io.Reader) (matched bool, icons []string, err error) {
+func inspectDesktopFile(binName string, in io.Reader) (bool, []string, error) {
 	var iconSet = make(map[string]struct{}, 0)
-
+	matched := false
+	var icons []string
 	scanner := bufio.NewScanner(in)
 	for scanner.Scan() {
 		line := scanner.Text()

@@ -10,20 +10,20 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func NewListCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
+func NewListCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 	var l bool
 	var cmd = &cobra.Command{
 		Use:     "list",
 		Aliases: []string{"ls"},
 		Short:   "List exported items from the current container",
-		PreRunE: func(cmd *cobra.Command, args []string) error {
-			if !cfg.IsInsideContainer {
+		PreRunE: func(_ *cobra.Command, _ []string) error {
+			if !env.IsInsideContainer {
 				return errors.New("this command be run inside a container")
 			}
 			return nil
 		},
-		Run: func(cmd *cobra.Command, args []string) {
-			m.Containers.List(cfg.ContID, os.Stdout, l)
+		Run: func(_ *cobra.Command, _ []string) {
+			m.Containers.List(env.ContID, os.Stdout, l)
 		},
 	}
 	cmd.Flags().BoolVarP(

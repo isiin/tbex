@@ -12,8 +12,8 @@ import (
 )
 
 type Manifest struct {
-	path       string
 	Containers Containers `json:"toolboxes"`
+	path       string
 }
 
 type Containers map[string]Items
@@ -39,8 +39,8 @@ func New(path string) (*Manifest, error) {
 	defer file.Close()
 
 	var m Manifest
-	if err := json.NewDecoder(file).Decode(&m); err != nil {
-		return nil, fmt.Errorf("failed to decode manifest: %w", err)
+	if decodeErr := json.NewDecoder(file).Decode(&m); decodeErr != nil {
+		return nil, fmt.Errorf("failed to decode manifest: %w", decodeErr)
 	}
 	if m.Containers == nil {
 		m.Containers = make(Containers)
@@ -50,7 +50,7 @@ func New(path string) (*Manifest, error) {
 }
 
 func (m *Manifest) Save() error {
-	f, err := os.OpenFile(m.path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
+	f, err := os.OpenFile(m.path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0600)
 	if err != nil {
 		return fmt.Errorf("failed to open manifest: %w", err)
 	}
@@ -58,7 +58,7 @@ func (m *Manifest) Save() error {
 
 	enc := json.NewEncoder(f)
 	enc.SetIndent("", "  ")
-	if err := enc.Encode(m); err != nil {
+	if err = enc.Encode(m); err != nil {
 		return fmt.Errorf("failed to encode manifest: %w", err)
 	}
 	return f.Close()
@@ -115,7 +115,7 @@ func (c Containers) RemoveItemAll(contID string, removeFn func(string) error) er
 	deleted := make(map[string]struct{})
 	for k, v := range items {
 		for _, f := range v.Files {
-			if _, exists := deleted[f]; exists {
+			if _, deleted := deleted[f]; deleted {
 				continue
 			}
 			if err := removeFn(f); err != nil {

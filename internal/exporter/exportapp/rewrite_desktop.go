@@ -11,6 +11,8 @@ import (
 
 var placeholderRegex = regexp.MustCompile(`%[fFuUiDdCcNnMvVkK]`)
 
+const NONE = "none"
+
 func rewriteDesktopFile(param Param, in io.Reader, out io.Writer) (err error) {
 	scanner := bufio.NewScanner(in)
 	writer := bufio.NewWriter(out)
@@ -77,7 +79,7 @@ func transformExec(v string, param Param) string {
 
 func transformName(v string, param Param) string {
 	switch strings.TrimSpace(param.ExportLabel) {
-	case "none":
+	case NONE:
 		return v
 	case "":
 		return fmt.Sprintf("%s (on %s)", v, param.ContID)

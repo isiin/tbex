@@ -12,7 +12,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func NewAppCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
+func NewAppCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 	var exclude []string
 	var extraFlags string
 	var exportLabel string
@@ -28,8 +28,8 @@ func NewAppCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 			}
 			return cobra.ExactArgs(1)(cmd, args)
 		},
-		PreRunE: func(cmd *cobra.Command, args []string) error {
-			if !cfg.IsInsideContainer {
+		PreRunE: func(_ *cobra.Command, args []string) error {
+			if !env.IsInsideContainer {
 				return errors.New("this command be run inside a container")
 			}
 			if !container.HasApp(args[0]) {
@@ -41,18 +41,18 @@ func NewAppCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 			binName := args[0]
 			if err := exportapp.Run(cmd.Context(), m,
 				exportapp.Param{
-					ContID:      cfg.ContID,
+					ContID:      env.ContID,
 					BinName:     binName,
 					Excludes:    exclude,
 					ExtraFlags:  extraFlags,
 					ExportLabel: exportLabel,
-					ToolboxPath: cfg.HostToolboxPath,
+					ToolboxPath: env.HostToolboxPath,
 				}); err != nil {
 				return err
 			}
-			fmt.Printf("Successfully exported %s\n", binName)
-			for _, d := range m.Containers[cfg.ContID][binName].Files {
-				fmt.Printf("- %s\n", d)
+			cmd.Printf("Successfully exported %s\n", binName)
+			for _, d := range m.Containers[env.ContID][binName].Files {
+				cmd.Printf("- %s\n", d)
 			}
 			return nil
 		},

@@ -7,13 +7,15 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func Test_RewriteDesktopFile(t *testing.T) {
 	assert := assert.New(t)
+	require := require.New(t)
 	tests := []struct {
-		param        Param
 		expectedPath string
+		param        Param
 		expectedErr  bool
 	}{
 		{
@@ -28,16 +30,15 @@ func Test_RewriteDesktopFile(t *testing.T) {
 	}
 
 	for i, tt := range tests {
-		t.Run(fmt.Sprintf("case%d", i+1), func(t *testing.T) {
-
+		t.Run(fmt.Sprintf("case%d", i+1), func(_ *testing.T) {
 			var out bytes.Buffer
 			if err := writeScript(tt.param, &out); err != nil {
-				assert.NoError(err)
+				require.NoError(err)
 			}
 
 			expected, err2 := os.ReadFile(tt.expectedPath)
 			if err2 != nil {
-				assert.NoError(err2)
+				require.NoError(err2)
 			}
 			assert.Equal(string(expected), out.String())
 		})

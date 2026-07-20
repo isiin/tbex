@@ -7,14 +7,14 @@ import (
 	"path/filepath"
 )
 
-func CopyFile(src, dst string) error {
+func CopyFile(src, dst string, perm os.FileMode) error {
 	in, err := os.Open(src)
 	if err != nil {
 		return err
 	}
 	defer in.Close()
 
-	out, err := OpenNewFile(dst)
+	out, err := OpenNewFile(dst, perm)
 	if err != nil {
 		return err
 	}
@@ -27,13 +27,12 @@ func CopyFile(src, dst string) error {
 	return out.Close()
 }
 
-func OpenNewFile(path string) (*os.File, error) {
-
-	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+func OpenNewFile(path string, perm os.FileMode) (*os.File, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0750); err != nil {
 		return nil, err
 	}
 
-	out, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
+	out, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, perm)
 	if err != nil {
 		return nil, err
 	}

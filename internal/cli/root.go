@@ -13,31 +13,31 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func NewRootCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
+func NewRootCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 	var v bool
 	var cmd = &cobra.Command{
 		Use:           "tbex",
 		Short:         "A small utility that brings distrobox-export-like capabilities to Toolbx.",
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Run: func(cmd *cobra.Command, args []string) {
+		Run: func(cmd *cobra.Command, _ []string) {
 			if v {
 				var version = "unknown"
 				if info, ok := debug.ReadBuildInfo(); ok {
 					version = info.Main.Version
 				}
-				fmt.Println("tbex", version)
+				cmd.Println("tbex", version)
 				return
 			}
 			_ = cmd.Help()
 		},
 	}
 	cmd.AddCommand(
-		NewAppCmd(cfg, m),
-		NewBinCmd(cfg, m),
-		NewUnexportCmd(cfg, m),
-		NewListCmd(cfg, m),
-		NewHostCmd(cfg, m),
+		NewAppCmd(env, m),
+		NewBinCmd(env, m),
+		NewUnexportCmd(env, m),
+		NewListCmd(env, m),
+		NewHostCmd(env, m),
 	)
 
 	cmd.Flags().BoolVarP(
@@ -50,14 +50,13 @@ func NewRootCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 }
 
 func Execute(ctx context.Context) {
-
-	cfg, err := env.New(ctx)
+	env, err := env.New(ctx)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
 
-	if err := storage.PrepareAppDir(); err != nil {
+	if err = storage.PrepareAppDir(); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
@@ -74,7 +73,7 @@ func Execute(ctx context.Context) {
 		os.Exit(1)
 	}
 
-	if err := NewRootCmd(cfg, m).ExecuteContext(ctx); err != nil {
+	if err = NewRootCmd(env, m).ExecuteContext(ctx); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}

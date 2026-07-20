@@ -10,13 +10,12 @@ import (
 var templateFS embed.FS
 
 func writeScript(param Param, out io.Writer) error {
-
 	tmpl, err := template.ParseFS(templateFS, "assets/template")
 	if err != nil {
 		return err
 	}
 
-	if err := tmpl.Execute(out, param); err != nil {
+	if err = tmpl.Execute(out, param); err != nil {
 		return err
 	}
 

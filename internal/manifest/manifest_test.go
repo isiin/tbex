@@ -8,10 +8,12 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func Test_Manifest_Lifecycle(t *testing.T) {
 	assert := assert.New(t)
+	require := require.New(t)
 
 	d := t.TempDir()
 	p := filepath.Join(d, "manifest.json")
@@ -20,8 +22,8 @@ func Test_Manifest_Lifecycle(t *testing.T) {
 		// New
 		m, err := New(p)
 		assert.NotNil(m.Containers)
-		assert.NoError(err)
-		assert.Equal(0, len(m.Containers))
+		require.NoError(err)
+		assert.Empty(m.Containers)
 
 		// AddItem
 		m.Containers.AddItem("test01", "firefox", "app", []string{
@@ -41,17 +43,17 @@ func Test_Manifest_Lifecycle(t *testing.T) {
 
 		// Save
 		err = m.Save()
-		assert.NoError(err)
+		require.NoError(err)
 	}
 
 	{
 		// New
 		m, err := New(p)
-		assert.NoError(err)
-		assert.Equal(2, len(m.Containers))
-		assert.Equal(2, len(m.Containers["test01"]))
-		assert.Equal(2, len(m.Containers["test02"]))
-		assert.EqualValues(
+		require.NoError(err)
+		assert.Len(m.Containers, 2)
+		assert.Len(m.Containers["test01"], 2)
+		assert.Len(m.Containers["test02"], 2)
+		assert.Equal(
 			&Item{
 				Type: "app",
 				Files: []string{
@@ -59,17 +61,17 @@ func Test_Manifest_Lifecycle(t *testing.T) {
 					"/path/to/test01/icons/pixmaps/firefox.png",
 				},
 			}, m.Containers["test01"]["firefox"])
-		assert.EqualValues(
+		assert.Equal(
 			&Item{
 				Type:  "bin",
 				Files: []string{"/path/to/tig"},
 			}, m.Containers["test01"]["/usr/bin/tig"])
-		assert.EqualValues(
+		assert.Equal(
 			&Item{
 				Type:  "bin",
 				Files: []string{"/path/to/nvim"},
 			}, m.Containers["test02"]["/usr/bin/nvim"])
-		assert.EqualValues(
+		assert.Equal(
 			&Item{
 				Type: "app",
 				Files: []string{
@@ -80,60 +82,61 @@ func Test_Manifest_Lifecycle(t *testing.T) {
 
 		// RemoveItemAll
 		err = m.Containers.RemoveItemAll("test01", func(string) error { return nil })
-		assert.NoError(err)
-		assert.Equal(0, len(m.Containers["test01"]))
-		assert.Equal(2, len(m.Containers["test02"]))
-		assert.Equal(1, len(m.Containers))
+		require.NoError(err)
+		assert.Empty(m.Containers["test01"])
+		assert.Len(m.Containers["test02"], 2)
+		assert.Len(m.Containers, 1)
 
 		// RemoveItem
 		err = m.Containers.RemoveItem("test02", "emacs", func(string) error { return nil })
-		assert.NoError(err)
-		assert.Equal(0, len(m.Containers["test01"]))
-		assert.Equal(1, len(m.Containers["test02"]))
-		assert.Equal(1, len(m.Containers))
+		require.NoError(err)
+		assert.Empty(m.Containers["test01"])
+		assert.Len(m.Containers["test02"], 1)
+		assert.Len(m.Containers, 1)
 		err = m.Containers.RemoveItem("test02", "/usr/bin/nvim", func(string) error { return nil })
-		assert.NoError(err)
-		assert.Equal(0, len(m.Containers["test01"]))
-		assert.Equal(0, len(m.Containers["test02"]))
-		assert.Equal(0, len(m.Containers))
+		require.NoError(err)
+		assert.Empty(m.Containers["test01"])
+		assert.Empty(m.Containers["test02"])
+		assert.Empty(m.Containers)
 
 		// Save
 		err = m.Save()
-		assert.NoError(err)
-
+		require.NoError(err)
 	}
 
 	{
 		// New
 		m, err := New(p)
-		assert.NoError(err)
-		assert.Equal(0, len(m.Containers))
+		require.NoError(err)
+		assert.Empty(m.Containers)
 	}
-
 }
 
 func Test_New_failed_to_decode(t *testing.T) {
 	assert := assert.New(t)
+	require := require.New(t)
 
 	d := t.TempDir()
 	p := filepath.Join(d, "manifest.json")
 	data := []byte("a")
 
 	err := os.WriteFile(p, data, os.FileMode(os.O_CREATE))
-	assert.NoError(err)
+	require.NoError(err)
 
 	m, err := New(p)
 	assert.Nil(m)
-	assert.Error(err)
+	require.Error(err)
 }
 
 func Test_Containers_RemoveItem_RemoveFunc(t *testing.T) {
 	assert := assert.New(t)
+	require := require.New(t)
 
 	d := t.TempDir()
 	p := filepath.Join(d, "manifest.json")
 
-	m, _ := New(p)
+	m, err := New(p)
+	require.NoError(err)
 
 	m.Containers.AddItem("test01", "brave-browser", "app", []string{
 		"/path/to/test01/applications/brave-browser.desktop",
@@ -150,22 +153,22 @@ func Test_Containers_RemoveItem_RemoveFunc(t *testing.T) {
 
 	{
 		var removed []string
-		err := m.Containers.RemoveItem("test01", "brave-browser-stable", func(f string) error {
+		err = m.Containers.RemoveItem("test01", "brave-browser-stable", func(f string) error {
 			removed = append(removed, f)
 			return nil
 		})
-		assert.NoError(err)
+		require.NoError(err)
 		assert.ElementsMatch([]string{
 			"/path/to/test01/applications/com.brave.Browser.desktop",
 		}, removed)
 	}
 	{
 		var removed []string
-		err := m.Containers.RemoveItem("test01", "brave-browser", func(f string) error {
+		err = m.Containers.RemoveItem("test01", "brave-browser", func(f string) error {
 			removed = append(removed, f)
 			return nil
 		})
-		assert.NoError(err)
+		require.NoError(err)
 		assert.ElementsMatch([]string{
 			"/path/to/test01/applications/brave-browser.desktop",
 			"/path/to/test01/icons/pixmaps/brave-browser.png",
@@ -173,22 +176,23 @@ func Test_Containers_RemoveItem_RemoveFunc(t *testing.T) {
 	}
 
 	{
-		err := m.Containers.RemoveItem("test01", "/usr/bin/tig", func(f string) error {
-			return errors.New("Error!")
+		err = m.Containers.RemoveItem("test01", "/usr/bin/tig", func(_ string) error {
+			return errors.New("error")
 		})
-		assert.Error(err)
+		require.Error(err)
 		assert.NotNil(m.Containers["test01"]["/usr/bin/tig"])
 	}
-
 }
 
 func Test_Containers_RemoveItemAll_RemoveFunc(t *testing.T) {
 	assert := assert.New(t)
+	require := require.New(t)
 
 	d := t.TempDir()
 	p := filepath.Join(d, "manifest.json")
 
-	m, _ := New(p)
+	m, err := New(p)
+	require.NoError(err)
 
 	m.Containers.AddItem("test01", "brave-browser", "app", []string{
 		"/path/to/test01/applications/brave-browser.desktop",
@@ -208,11 +212,11 @@ func Test_Containers_RemoveItemAll_RemoveFunc(t *testing.T) {
 
 	{
 		var removed []string
-		err := m.Containers.RemoveItemAll("test01", func(f string) error {
+		err = m.Containers.RemoveItemAll("test01", func(f string) error {
 			removed = append(removed, f)
 			return nil
 		})
-		assert.NoError(err)
+		require.NoError(err)
 		assert.ElementsMatch([]string{
 			"/path/to/test01/applications/brave-browser.desktop",
 			"/path/to/test01/applications/com.brave.Browser.desktop",
@@ -221,29 +225,29 @@ func Test_Containers_RemoveItemAll_RemoveFunc(t *testing.T) {
 	}
 
 	{
-		err := m.Containers.RemoveItemAll("test02", func(f string) error {
+		err = m.Containers.RemoveItemAll("test02", func(f string) error {
 			if f == "/path/to/failure" {
-				return errors.New("Error!")
+				return errors.New("error")
 			}
 			return nil
 		})
-		assert.Error(err)
+		require.Error(err)
 		assert.NotNil(m.Containers["test02"]["failure-app"])
 	}
-
 }
 
 func Test_Containers_Empty_Smoke(t *testing.T) {
-	assert := assert.New(t)
+	require := require.New(t)
+
 	c := make(Containers)
 
 	c.AddItem("a", "b", "c", []string{})
 
 	err := c.RemoveItem("a", "b", func(string) error { return nil })
-	assert.NoError(err)
+	require.NoError(err)
 
 	err = c.RemoveItemAll("a", func(string) error { return nil })
-	assert.NoError(err)
+	require.NoError(err)
 
 	c.List("a", io.Discard, false)
 	c.List("a", io.Discard, true)

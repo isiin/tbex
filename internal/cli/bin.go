@@ -14,7 +14,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func NewBinCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
+func NewBinCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 	var exportPath string
 	var extraFlags string
 	var sudo bool
@@ -30,8 +30,8 @@ func NewBinCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 			}
 			return cobra.ExactArgs(1)(cmd, args)
 		},
-		PreRunE: func(cmd *cobra.Command, args []string) error {
-			if !cfg.IsInsideContainer {
+		PreRunE: func(_ *cobra.Command, args []string) error {
+			if !env.IsInsideContainer {
 				return errors.New("this command be run inside a container")
 			}
 			if !container.HasBin(args[0]) {
@@ -45,20 +45,20 @@ func NewBinCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if err := exportbin.Run(cmd.Context(), m,
+			if err = exportbin.Run(cmd.Context(), m,
 				exportbin.Param{
-					ContID:      cfg.ContID,
+					ContID:      env.ContID,
 					BinPath:     binPath,
 					TargetPath:  targetPath,
 					ExtraFlags:  extraFlags,
 					Sudo:        sudo,
-					ToolboxPath: cfg.HostToolboxPath,
+					ToolboxPath: env.HostToolboxPath,
 				}); err != nil {
 				return err
 			}
-			fmt.Printf("Successfully exported %s\n", binPath)
-			for _, d := range m.Containers[cfg.ContID][binPath].Files {
-				fmt.Printf("- %s\n", d)
+			cmd.Printf("Successfully exported %s\n", binPath)
+			for _, d := range m.Containers[env.ContID][binPath].Files {
+				cmd.Printf("- %s\n", d)
 			}
 			return nil
 		},
@@ -79,10 +79,10 @@ func NewBinCmd(cfg *env.EnvConfig, m *manifest.Manifest) *cobra.Command {
 		false,
 		"run the exported command with sudo inside the container")
 	return cmd
-
 }
 
-func validateExportBinPath(exportPath, binPath string) (targetPath string, err error) {
+func validateExportBinPath(exportPath, binPath string) (string, error) {
+	var targetPath string
 	if exportPath == "" {
 		home, err := os.UserHomeDir()
 		if err != nil {
@@ -102,12 +102,12 @@ func validateExportBinPath(exportPath, binPath string) (targetPath string, err e
 	}
 
 	// check targetPath
-	if _, err := os.Lstat(targetPath); err == nil {
+	_, err := os.Lstat(targetPath)
+	if err == nil {
 		return "", fmt.Errorf("file %s already exists, please remove or unexport it", targetPath)
-	} else {
-		if !os.IsNotExist(err) {
-			return "", fmt.Errorf("target path %s is invalid: %w", exportPath, err)
-		}
+	}
+	if !os.IsNotExist(err) {
+		return "", fmt.Errorf("target path %s is invalid: %w", exportPath, err)
 	}
 	return targetPath, nil
 }

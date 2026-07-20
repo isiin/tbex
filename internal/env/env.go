@@ -8,13 +8,13 @@ import (
 	"github.com/isiin/tbex/internal/container"
 )
 
-type EnvConfig struct {
-	IsInsideContainer bool
+type Env struct {
 	ContID            string
 	HostToolboxPath   string
+	IsInsideContainer bool
 }
 
-func New(ctx context.Context) (*EnvConfig, error) {
+func New(ctx context.Context) (*Env, error) {
 	isInsideContainer := container.IsInsideContainer()
 	var contID, hostToolboxPath string
 	if isInsideContainer {
@@ -32,7 +32,7 @@ func New(ctx context.Context) (*EnvConfig, error) {
 		}
 		hostToolboxPath = p
 	}
-	cfg := &EnvConfig{
+	cfg := &Env{
 		IsInsideContainer: isInsideContainer,
 		ContID:            contID,
 		HostToolboxPath:   hostToolboxPath,

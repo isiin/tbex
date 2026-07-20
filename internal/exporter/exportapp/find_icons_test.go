@@ -59,12 +59,12 @@ func Test_FindCanonicalIcons(t *testing.T) {
 		{
 			name:       "not found icons",
 			searchPath: tp("/usr/share"),
-			icons:      []string{"non-existance-icon"},
+			icons:      []string{"non-existence-icon"},
 			expected:   []foundItem{},
 		},
 		{
 			name:       "non existent search path is ignored gracefully",
-			searchPath: tp("/non/existance/path"),
+			searchPath: tp("/non/existence/path"),
 			icons:      []string{"firefox"},
 			expected:   []foundItem{},
 		},
@@ -104,23 +104,26 @@ func Test_FindAbsPathIcons(t *testing.T) {
 			},
 			expected: []foundItem{
 				{
-					srcPath:     tp("/opt/Messy Editor/resources/icon.png"),
-					destRelPath: filepath.Join("pixmaps", CanonicalizeIconFileName(filepath.Join(root, "/opt/Messy Editor/resources/icon.png"))),
+					srcPath: tp("/opt/Messy Editor/resources/icon.png"),
+					destRelPath: filepath.Join("pixmaps",
+						CanonicalizeIconFileName(filepath.Join(root, "/opt/Messy Editor/resources/icon.png"))),
 				},
 				{
-					srcPath:     tp("/opt/Messy Editor/resources/icon2.png"),
-					destRelPath: filepath.Join("pixmaps", CanonicalizeIconFileName(filepath.Join(root, "/opt/Messy Editor/resources/icon2.png"))),
+					srcPath: tp("/opt/Messy Editor/resources/icon2.png"),
+					destRelPath: filepath.Join("pixmaps",
+						CanonicalizeIconFileName(filepath.Join(root, "/opt/Messy Editor/resources/icon2.png"))),
 				},
 				{
-					srcPath:     tp("/opt/Messy Editor/resources/icon3.png"),
-					destRelPath: filepath.Join("pixmaps", CanonicalizeIconFileName(filepath.Join(root, "/opt/Messy Editor/resources/icon3.png"))),
+					srcPath: tp("/opt/Messy Editor/resources/icon3.png"),
+					destRelPath: filepath.Join("pixmaps",
+						CanonicalizeIconFileName(filepath.Join(root, "/opt/Messy Editor/resources/icon3.png"))),
 				},
 			},
 		},
 		{
 			name: "not found icons",
 			icons: []string{
-				tp("/opt/non-existance-path/icon.png"),
+				tp("/opt/non-existence-path/icon.png"),
 			},
 			expected: []foundItem{},
 		},

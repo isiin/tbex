@@ -9,68 +9,86 @@ import (
 	"strings"
 )
 
-func findDesktopFiles(
-	binName string,
-	shareDirs []string,
-	excludes []string,
-) (found []foundItem, icons []string, shareDir string, err error) {
-
+func findDesktopFiles(binName string, dataDirs, excludes []string,
+) ([]foundItem, []string, string, error) {
 	iconSet := make(map[string]struct{})
 
-	for _, dir := range shareDirs {
-
-		target := filepath.Join(dir, "applications")
-		entries, err := os.ReadDir(target)
+	for _, dir := range dataDirs {
+		founds, err := scanDesktopDir(dir, binName, excludes, iconSet)
 		if err != nil {
-			if os.IsNotExist(err) {
-				continue
-			}
-			return nil, nil, "", fmt.Errorf("failed to read dir %s: %w", target, err)
+			return nil, nil, "", err
 		}
-		for _, ent := range entries {
-			n := ent.Name()
-			if ent.IsDir() || filepath.Ext(n) != ".desktop" {
-				continue
-			}
-			if isExclude(n, excludes) {
-				continue
-			}
-			path := filepath.Join(target, n)
-			f, err := os.Open(path)
-			if err != nil {
-				return nil, nil, "", fmt.Errorf("failed to open %s: %w", path, err)
-			}
-			matched, icons, err := inspectDesktopFile(binName, f)
-			f.Close()
-			if err != nil {
-				return nil, nil, "", fmt.Errorf("failed to inspect %s: %w", path, err)
-			}
-			if !matched {
-				continue
-			}
-
-			destination, err := filepath.Rel(dir, path)
-			if err != nil {
-				return nil, nil, "", err
-			}
-			found = append(found, foundItem{
-				srcPath:     path,
-				destRelPath: destination,
-			})
-			for _, icon := range icons {
-				if _, ok := iconSet[icon]; !ok {
-					iconSet[icon] = struct{}{}
-				}
-			}
-		}
-		if len(found) > 0 {
-			shareDir = dir
-			break
+		if len(founds) > 0 {
+			icons := slices.Collect(maps.Keys(iconSet))
+			return founds, icons, dir, err
 		}
 	}
-	icons = slices.Collect(maps.Keys(iconSet))
+	return nil, nil, "", nil
+}
 
-	return found, icons, shareDir, nil
+func scanDesktopDir(dataDir, binName string, excludes []string, iconSet map[string]struct{},
+) ([]foundItem, error) {
+	var founds []foundItem
+
+	target := filepath.Join(dataDir, "applications")
+	entries, err := os.ReadDir(target)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("failed to read dir %s: %w", target, err)
+	}
+	for _, ent := range entries {
+		n := ent.Name()
+		if ent.IsDir() || filepath.Ext(n) != ".desktop" {
+			continue
+		}
+		if isExclude(n, excludes) {
+			continue
+		}
+		path := filepath.Join(target, n)
+		foundDesktop, foundIcons, inspectErr := inspect(dataDir, path, binName)
+		if inspectErr != nil {
+			return nil, inspectErr
+		}
+		if foundDesktop == nil {
+			continue
+		}
+		founds = append(founds, *foundDesktop)
+		for _, icon := range foundIcons {
+			iconSet[icon] = struct{}{}
+		}
+	}
+	return founds, nil
+}
+
+func inspect(searchBase, path, binName string) (*foundItem, []string, error) {
+	var found *foundItem
+	var foundIcons []string
+
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to open %s: %w", path, err)
+	}
+	defer f.Close()
+
+	matched, foundIcons, insErr := inspectDesktopFile(binName, f)
+	if insErr != nil {
+		return nil, nil, fmt.Errorf("failed to inspect %s: %w", path, insErr)
+	}
+	if !matched {
+		return nil, nil, nil
+	}
+
+	destination, relErr := filepath.Rel(searchBase, path)
+	if relErr != nil {
+		return nil, nil, relErr
+	}
+	found = &foundItem{
+		srcPath:     path,
+		destRelPath: destination,
+	}
+	return found, foundIcons, nil
 }
 
 func isExclude(n string, excludes []string) bool {

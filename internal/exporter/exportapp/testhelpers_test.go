@@ -26,22 +26,22 @@ func setupFileTree(t *testing.T, path string) string {
 		}
 		targetPath := filepath.Join(root, line)
 		if strings.HasSuffix(line, string(os.PathSeparator)) {
-			if err := os.MkdirAll(targetPath, 0755); err != nil {
+			if err = os.MkdirAll(targetPath, 0755); err != nil {
 				t.Fatalf("failed to create %s: %v", targetPath, err)
 			}
 		} else {
 			parent := filepath.Dir(targetPath)
-			if err := os.MkdirAll(parent, 0755); err != nil {
+			if err = os.MkdirAll(parent, 0755); err != nil {
 				t.Fatalf("failed to create %s: %v", parent, err)
 			}
-			f, err := os.Create(targetPath)
+			f, err = os.Create(targetPath)
 			if err != nil {
 				t.Fatalf("failed to create %s: %v", targetPath, err)
 			}
 			f.Close()
 		}
 	}
-	if err := scanner.Err(); err != nil {
+	if err = scanner.Err(); err != nil {
 		t.Fatalf("failed to scan %s: %v", path, err)
 	}
 	return root

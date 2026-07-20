@@ -12,12 +12,11 @@ type Param struct {
 	BinPath     string
 	TargetPath  string
 	ExtraFlags  string
-	Sudo        bool
 	ToolboxPath string
+	Sudo        bool
 }
 
-func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
-
+func Run(_ context.Context, m *manifest.Manifest, param Param) error {
 	// create a wrapper script from the template
 	if err := createScript(param); err != nil {
 		return err
@@ -33,13 +32,14 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) error {
 }
 
 func createScript(param Param) error {
-	file, err := os.OpenFile(param.TargetPath, os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0755)
+	//nolint:gosec // The generated wrapper script requires execution permissions
+	file, err := os.OpenFile(param.TargetPath, os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0700)
 	if err != nil {
 		return err
 	}
 	defer file.Close()
 
-	if err := writeScript(param, file); err != nil {
+	if err = writeScript(param, file); err != nil {
 		return err
 	}
 

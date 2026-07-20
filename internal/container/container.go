@@ -40,7 +40,7 @@ func GetContainerName() (string, error) {
 			return strings.Trim(kv[1], `"`), nil
 		}
 	}
-	if err := scanner.Err(); err != nil {
+	if err = scanner.Err(); err != nil {
 		return "", err
 	}
 	return "", nil
@@ -74,6 +74,7 @@ func HasBin(binPath string) bool {
 }
 
 func RunHostCommand(ctx context.Context, stdOut, stdErr io.Writer, args ...string) error {
+	//nolint:gosec // Dynamic arguments are required to interact with the host via flatpak-spawn
 	cmd := exec.CommandContext(ctx, "flatpak-spawn", append([]string{"--host"}, args...)...)
 	cmd.Dir = "/"
 	cmd.Stdout = stdOut

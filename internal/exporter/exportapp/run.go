@@ -15,10 +15,10 @@ import (
 type Param struct {
 	ContID      string
 	BinName     string
-	Excludes    []string
 	ExtraFlags  string
 	ExportLabel string
 	ToolboxPath string
+	Excludes    []string
 }
 
 type foundItem struct {
@@ -27,15 +27,12 @@ type foundItem struct {
 }
 
 func Run(ctx context.Context, m *manifest.Manifest, param Param) (err error) {
+	containerDataDirs := []string{"/usr/local/share", "/usr/share"}
 
 	// Phase1. find
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-
 	// search desktop files
 	foundDesktops, desktopIcons, shareDir, err := findDesktopFiles(
-		param.BinName, storage.ContainerDataDirs, param.Excludes)
+		param.BinName, containerDataDirs, param.Excludes)
 	if err != nil {
 		return err
 	}
@@ -64,7 +61,7 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) (err error) {
 	// export icons
 	for _, found := range foundIcons {
 		destPath := filepath.Join(tempDir, found.destRelPath)
-		if err := fsutil.CopyFile(found.srcPath, destPath); err != nil {
+		if err = fsutil.CopyFile(found.srcPath, destPath, 0644); err != nil {
 			return err
 		}
 	}
@@ -72,7 +69,7 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) (err error) {
 	// export desktop files
 	for _, found := range foundDesktops {
 		destPath := filepath.Join(tempDir, found.destRelPath)
-		if err := rewriteAndSaveDesktopFile(param, found.srcPath, destPath); err != nil {
+		if err = rewriteAndSaveDesktopFile(param, found.srcPath, destPath); err != nil {
 			return err
 		}
 	}
@@ -83,12 +80,12 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) (err error) {
 		return err
 	}
 
-	if err := ctx.Err(); err != nil {
+	if err = ctx.Err(); err != nil {
 		return err
 	}
 
 	// delete files by manifest
-	if err := m.Containers.RemoveItem(param.ContID, param.BinName, fsutil.RemoveIfExists); err != nil {
+	if err = m.Containers.RemoveItem(param.ContID, param.BinName, fsutil.RemoveIfExists); err != nil {
 		return err
 	}
 
@@ -97,7 +94,7 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) (err error) {
 	for _, found := range append(foundDesktops, foundIcons...) {
 		srcPath := filepath.Join(tempDir, found.destRelPath)
 		destPath := filepath.Join(dataDir, found.destRelPath)
-		if err := fsutil.CopyFile(srcPath, destPath); err != nil {
+		if err = fsutil.CopyFile(srcPath, destPath, 0644); err != nil {
 			return err
 		}
 		destPaths = append(destPaths, destPath)
@@ -105,7 +102,7 @@ func Run(ctx context.Context, m *manifest.Manifest, param Param) (err error) {
 
 	// Save manifest
 	m.Containers.AddItem(param.ContID, param.BinName, "app", destPaths)
-	if err := m.Save(); err != nil {
+	if err = m.Save(); err != nil {
 		return err
 	}
 
@@ -122,13 +119,13 @@ func rewriteAndSaveDesktopFile(param Param, src, dst string) error {
 	}
 	defer in.Close()
 
-	out, err := fsutil.OpenNewFile(dst)
+	out, err := fsutil.OpenNewFile(dst, 0644)
 	if err != nil {
 		return err
 	}
 	defer out.Close()
 
-	if err := rewriteDesktopFile(param, in, out); err != nil {
+	if err = rewriteDesktopFile(param, in, out); err != nil {
 		return err
 	}
 	return out.Close()
@@ -140,9 +137,8 @@ func RunHostUpdateDesktopDatabase(ctx context.Context, param Param) {
 		return
 	}
 	targetDir := filepath.Join(dataDir, "applications")
-	if err := container.RunHostCommand(ctx, nil, os.Stderr,
+	if err = container.RunHostCommand(ctx, nil, os.Stderr,
 		"update-desktop-database", targetDir); err != nil {
 		fmt.Fprintf(os.Stderr, "Warning: failed to update desktop database: %s", err)
 	}
-
 }

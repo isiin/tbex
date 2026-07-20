@@ -5,10 +5,12 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func Test_FindDesktopFiles(t *testing.T) {
 	assert := assert.New(t)
+	require := require.New(t)
 
 	var tp = func(path string) string {
 		return filepath.Join("testdata/filesystem/desktop-tree", path)
@@ -93,9 +95,9 @@ func Test_FindDesktopFiles(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
+		t.Run(tt.name, func(_ *testing.T) {
 			found, icons, shareDir, err := findDesktopFiles(tt.binName, tt.shareDirs, tt.excludes)
-			assert.NoError(err)
+			require.NoError(err)
 			assert.Equal(tt.expectedShareDir, shareDir)
 			assert.ElementsMatch(tt.expectedIcons, icons)
 			assert.ElementsMatch(tt.expectedFounds, found)

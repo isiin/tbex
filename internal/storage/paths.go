@@ -6,11 +6,6 @@ import (
 	"path/filepath"
 )
 
-var ContainerDataDirs = []string{
-	"/usr/local/share",
-	"/usr/share",
-}
-
 func UserCacheDir() (string, error) {
 	return os.UserCacheDir()
 }
