@@ -65,7 +65,8 @@ func HasApp(binName string) bool {
 }
 
 func HasBin(binPath string) bool {
-	if _, err := os.Stat(binPath); err != nil {
+	info, err := os.Stat(binPath)
+	if err != nil || info.IsDir() || info.Mode()&0111 == 0 {
 		return false
 	}
 	path := strings.TrimSpace(binPath)
