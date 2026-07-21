@@ -1,4 +1,4 @@
-package manifest
+package manifest_test
 
 import (
 	"errors"
@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/isiin/tbex/internal/manifest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -20,7 +21,7 @@ func Test_Manifest_Lifecycle(t *testing.T) {
 
 	{
 		// New
-		m, err := New(p)
+		m, err := manifest.New(p)
 		assert.NotNil(m.Containers)
 		require.NoError(err)
 		assert.Empty(m.Containers)
@@ -48,13 +49,13 @@ func Test_Manifest_Lifecycle(t *testing.T) {
 
 	{
 		// New
-		m, err := New(p)
+		m, err := manifest.New(p)
 		require.NoError(err)
 		assert.Len(m.Containers, 2)
 		assert.Len(m.Containers["test01"], 2)
 		assert.Len(m.Containers["test02"], 2)
 		assert.Equal(
-			&Item{
+			&manifest.Item{
 				Type: "app",
 				Files: []string{
 					"/path/to/test01/applications/firefox.desktop",
@@ -62,17 +63,17 @@ func Test_Manifest_Lifecycle(t *testing.T) {
 				},
 			}, m.Containers["test01"]["firefox"])
 		assert.Equal(
-			&Item{
+			&manifest.Item{
 				Type:  "bin",
 				Files: []string{"/path/to/tig"},
 			}, m.Containers["test01"]["/usr/bin/tig"])
 		assert.Equal(
-			&Item{
+			&manifest.Item{
 				Type:  "bin",
 				Files: []string{"/path/to/nvim"},
 			}, m.Containers["test02"]["/usr/bin/nvim"])
 		assert.Equal(
-			&Item{
+			&manifest.Item{
 				Type: "app",
 				Files: []string{
 					"/path/to/test02/applications/emacs.desktop",
@@ -106,26 +107,23 @@ func Test_Manifest_Lifecycle(t *testing.T) {
 
 	{
 		// New
-		m, err := New(p)
+		m, err := manifest.New(p)
 		require.NoError(err)
 		assert.Empty(m.Containers)
 	}
 }
 
 func Test_New_failed_to_decode(t *testing.T) {
-	assert := assert.New(t)
-	require := require.New(t)
-
 	d := t.TempDir()
 	p := filepath.Join(d, "manifest.json")
 	data := []byte("a")
 
 	err := os.WriteFile(p, data, os.FileMode(os.O_CREATE))
-	require.NoError(err)
+	require.NoError(t, err)
 
-	m, err := New(p)
-	assert.Nil(m)
-	require.Error(err)
+	m, err := manifest.New(p)
+	assert.Nil(t, m)
+	require.Error(t, err)
 }
 
 func Test_Containers_RemoveItem_RemoveFunc(t *testing.T) {
@@ -135,7 +133,7 @@ func Test_Containers_RemoveItem_RemoveFunc(t *testing.T) {
 	d := t.TempDir()
 	p := filepath.Join(d, "manifest.json")
 
-	m, err := New(p)
+	m, err := manifest.New(p)
 	require.NoError(err)
 
 	m.Containers.AddItem("test01", "brave-browser", "app", []string{
@@ -191,7 +189,7 @@ func Test_Containers_RemoveItemAll_RemoveFunc(t *testing.T) {
 	d := t.TempDir()
 	p := filepath.Join(d, "manifest.json")
 
-	m, err := New(p)
+	m, err := manifest.New(p)
 	require.NoError(err)
 
 	m.Containers.AddItem("test01", "brave-browser", "app", []string{
@@ -237,17 +235,15 @@ func Test_Containers_RemoveItemAll_RemoveFunc(t *testing.T) {
 }
 
 func Test_Containers_Empty_Smoke(t *testing.T) {
-	require := require.New(t)
-
-	c := make(Containers)
+	c := make(manifest.Containers)
 
 	c.AddItem("a", "b", "c", []string{})
 
 	err := c.RemoveItem("a", "b", func(string) error { return nil })
-	require.NoError(err)
+	require.NoError(t, err)
 
 	err = c.RemoveItemAll("a", func(string) error { return nil })
-	require.NoError(err)
+	require.NoError(t, err)
 
 	c.List("a", io.Discard, false)
 	c.List("a", io.Discard, true)

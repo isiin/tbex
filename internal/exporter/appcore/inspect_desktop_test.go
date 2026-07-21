@@ -1,15 +1,15 @@
-package appcore
+package appcore_test
 
 import (
 	"fmt"
 	"os"
 	"testing"
 
+	"github.com/isiin/tbex/internal/exporter/appcore"
 	"github.com/stretchr/testify/assert"
 )
 
 func Test_InspectDesktop(t *testing.T) {
-	assert := assert.New(t)
 	tests := []struct {
 		binName       string
 		path          string
@@ -85,13 +85,14 @@ func Test_InspectDesktop(t *testing.T) {
 
 	for i, tt := range tests {
 		t.Run(fmt.Sprintf("case%d", i+1), func(t *testing.T) {
+			assert := assert.New(t)
 			file, err := os.Open(tt.path)
 			if err != nil {
 				t.Fatalf("failed to open file: %v", err)
 			}
 			defer file.Close()
 
-			matched, icons, err := InspectDesktop(tt.binName, file)
+			matched, icons, err := appcore.InspectDesktop(tt.binName, file)
 			assert.Equal(tt.expected, matched)
 			assert.ElementsMatch(tt.expectedIcons, icons)
 			if tt.expectedErr {

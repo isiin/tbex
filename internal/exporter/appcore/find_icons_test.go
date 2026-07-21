@@ -1,17 +1,16 @@
-package appcore
+package appcore_test
 
 import (
 	"path/filepath"
 	"testing"
 
+	"github.com/isiin/tbex/internal/exporter/appcore"
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_FindCanonicalIcons(t *testing.T) {
-	assert := assert.New(t)
-
+func Test_FindIcons(t *testing.T) {
 	root := setupFileTree(t, "testdata/filesystem/icon-tree.txt")
-	var tp = func(path string) string {
+	tp := func(path string) string {
 		return filepath.Join(root, path)
 	}
 
@@ -19,13 +18,17 @@ func Test_FindCanonicalIcons(t *testing.T) {
 		name       string
 		searchPath string
 		icons      []string
-		expected   []FoundItem
+		expected   []appcore.FoundItem
 	}{
 		{
-			name:       "find firefox icon by prefix",
+			name:       "find both canonical and absolute path icons together",
 			searchPath: tp("/usr/share"),
-			icons:      []string{"firefox"},
-			expected: []FoundItem{
+			icons: []string{
+				"firefox",
+				tp("/opt/Messy Editor/resources/icon.png"),
+			},
+			expected: []appcore.FoundItem{
+				// canonical icons
 				{
 					SrcPath:     tp("/usr/share/icons/hicolor/16x16/apps/firefox.png"),
 					DestRelPath: "icons/hicolor/16x16/apps/firefox.png",
@@ -54,88 +57,38 @@ func Test_FindCanonicalIcons(t *testing.T) {
 					SrcPath:     tp("/usr/share/icons/hicolor/symbolic/apps/firefox-symbolic.svg"),
 					DestRelPath: "icons/hicolor/symbolic/apps/firefox-symbolic.svg",
 				},
+				// absolute path icon
+				{
+					SrcPath: tp("/opt/Messy Editor/resources/icon.png"),
+					DestRelPath: filepath.Join("pixmaps",
+						appcore.CanonicalizeIconFileName(tp("/opt/Messy Editor/resources/icon.png"))),
+				},
 			},
 		},
 		{
-			name:       "not found icons",
+			name:       "returns empty when icons not found",
 			searchPath: tp("/usr/share"),
-			icons:      []string{"non-existence-icon"},
-			expected:   []FoundItem{},
+			icons: []string{
+				"non-existence-icon",
+				tp("/opt/non-existence-path/icon.png"),
+			},
+			expected: []appcore.FoundItem{},
 		},
 		{
 			name:       "non existent search path is ignored gracefully",
 			searchPath: tp("/non/existence/path"),
 			icons:      []string{"firefox"},
-			expected:   []FoundItem{},
+			expected:   []appcore.FoundItem{},
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			res, err := findCanonicalIcons(tt.searchPath, tt.icons)
+			res, err := appcore.FindIcons(tt.searchPath, tt.icons)
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			assert.ElementsMatch(tt.expected, res)
-		})
-	}
-}
-
-func Test_FindAbsPathIcons(t *testing.T) {
-	assert := assert.New(t)
-
-	root := setupFileTree(t, "testdata/filesystem/icon-tree.txt")
-	var tp = func(path string) string {
-		return filepath.Join(root, path)
-	}
-
-	tests := []struct {
-		name     string
-		icons    []string
-		expected []FoundItem
-	}{
-		// TODO
-		{
-			name: "find absolute path icon",
-			icons: []string{
-				tp("/opt/Messy Editor/resources/icon.png"),
-				tp("/opt/Messy Editor/resources/icon2.png"),
-				tp("/opt/Messy Editor/resources/icon3.png"),
-			},
-			expected: []FoundItem{
-				{
-					SrcPath: tp("/opt/Messy Editor/resources/icon.png"),
-					DestRelPath: filepath.Join("pixmaps",
-						CanonicalizeIconFileName(filepath.Join(root, "/opt/Messy Editor/resources/icon.png"))),
-				},
-				{
-					SrcPath: tp("/opt/Messy Editor/resources/icon2.png"),
-					DestRelPath: filepath.Join("pixmaps",
-						CanonicalizeIconFileName(filepath.Join(root, "/opt/Messy Editor/resources/icon2.png"))),
-				},
-				{
-					SrcPath: tp("/opt/Messy Editor/resources/icon3.png"),
-					DestRelPath: filepath.Join("pixmaps",
-						CanonicalizeIconFileName(filepath.Join(root, "/opt/Messy Editor/resources/icon3.png"))),
-				},
-			},
-		},
-		{
-			name: "not found icons",
-			icons: []string{
-				tp("/opt/non-existence-path/icon.png"),
-			},
-			expected: []FoundItem{},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			res, err := findAbsPathIcons(tt.icons)
-			if err != nil {
-				t.Fatalf("unexpected error: %v", err)
-			}
-			assert.ElementsMatch(tt.expected, res)
+			assert.ElementsMatch(t, tt.expected, res)
 		})
 	}
 }

@@ -62,7 +62,7 @@ func createScript(param ExportBinParam) error {
 	}
 	defer file.Close()
 
-	if err = bincore.WriteScript(bincore.ExportSpec{
+	if err = bincore.WriteScript(bincore.ScriptSpec{
 		ContID:      param.ContID,
 		BinPath:     param.BinPath,
 		ExtraFlags:  param.ExtraFlags,

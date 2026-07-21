@@ -98,7 +98,7 @@ func transformName(v string, param RewriteDesktopSpec) string {
 
 func transformIcon(v string) string {
 	if filepath.IsAbs(v) {
-		canonicalized := CanonicalizeIconFileName(v)
+		canonicalized := canonicalizeIconFileName(v)
 		return strings.TrimSuffix(canonicalized, filepath.Ext(v))
 	}
 	return v

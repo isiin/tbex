@@ -124,7 +124,7 @@ func findAbsPathIcons(icons []string) ([]FoundItem, error) {
 			}
 			result = append(result, FoundItem{
 				SrcPath:     icon,
-				DestRelPath: filepath.Join("pixmaps", CanonicalizeIconFileName(icon)),
+				DestRelPath: filepath.Join("pixmaps", canonicalizeIconFileName(icon)),
 			})
 		}
 	}

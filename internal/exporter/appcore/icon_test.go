@@ -1,13 +1,14 @@
-package appcore
+package appcore_test
 
 import (
 	"fmt"
 	"testing"
 
+	"github.com/isiin/tbex/internal/exporter/appcore"
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_CanonicalizeIconFileName(t *testing.T) {
+func Test_canonicalizeIconFileName(t *testing.T) {
 	assert := assert.New(t)
 	tests := []struct {
 		fullPath string
@@ -24,7 +25,7 @@ func Test_CanonicalizeIconFileName(t *testing.T) {
 	}
 	for i, tt := range tests {
 		t.Run(fmt.Sprintf("case%d", i+1), func(_ *testing.T) {
-			actual := CanonicalizeIconFileName(tt.fullPath)
+			actual := appcore.CanonicalizeIconFileName(tt.fullPath)
 			assert.Equal(tt.expected, actual)
 		})
 	}

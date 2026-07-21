@@ -9,7 +9,7 @@ import (
 //go:embed assets/template
 var templateFS embed.FS
 
-type ExportSpec struct {
+type ScriptSpec struct {
 	ContID      string
 	BinPath     string
 	ExtraFlags  string
@@ -17,7 +17,7 @@ type ExportSpec struct {
 	Sudo        bool
 }
 
-func WriteScript(param ExportSpec, out io.Writer) error {
+func WriteScript(param ScriptSpec, out io.Writer) error {
 	tmpl, err := template.ParseFS(templateFS, "assets/template")
 	if err != nil {
 		return err

@@ -1,4 +1,4 @@
-package appcore
+package appcore_test
 
 import (
 	"bytes"
@@ -6,31 +6,31 @@ import (
 	"os"
 	"testing"
 
+	"github.com/isiin/tbex/internal/exporter/appcore"
 	"github.com/stretchr/testify/assert"
 )
 
 func Test_RewriteDesktop(t *testing.T) {
-	assert := assert.New(t)
 	tests := []struct {
-		spec         RewriteDesktopSpec
+		spec         appcore.RewriteDesktopSpec
 		sourcePath   string
 		expectedPath string
 		expectedErr  bool
 	}{
 		{
-			spec: RewriteDesktopSpec{ContID: "test", BinName: "brave-browser", ToolboxPath: "/usr/bin/toolbox",
+			spec: appcore.RewriteDesktopSpec{ContID: "test", BinName: "brave-browser", ToolboxPath: "/usr/bin/toolbox",
 				ExtraFlags: "--enable-features=AcceleratedVideoEncoder,VaapiIgnoreDriverChecks"},
 			sourcePath:   "testdata/desktops/source/brave-browser.desktop",
 			expectedPath: "testdata/desktops/expected/brave-browser.desktop",
 		},
 		{
-			spec: RewriteDesktopSpec{ContID: "test", BinName: "firefox", ToolboxPath: "/usr/bin/toolbox",
-				ExportLabel: ExportLabelNone},
+			spec: appcore.RewriteDesktopSpec{ContID: "test", BinName: "firefox", ToolboxPath: "/usr/bin/toolbox",
+				ExportLabel: appcore.ExportLabelNone},
 			sourcePath:   "testdata/desktops/source/firefox.desktop",
 			expectedPath: "testdata/desktops/expected/firefox.desktop",
 		},
 		{
-			spec: RewriteDesktopSpec{ContID: "test", BinName: "editor", ToolboxPath: "/usr/bin/toolbox",
+			spec: appcore.RewriteDesktopSpec{ContID: "test", BinName: "editor", ToolboxPath: "/usr/bin/toolbox",
 				ExtraFlags: "--myflg", ExportLabel: "@test"},
 			sourcePath:   "testdata/desktops/source/my.dirty.desktop",
 			expectedPath: "testdata/desktops/expected/my.dirty.desktop",
@@ -46,7 +46,7 @@ func Test_RewriteDesktop(t *testing.T) {
 			defer in.Close()
 
 			var out bytes.Buffer
-			if err := RewriteDesktop(tt.spec, in, &out); err != nil {
+			if err := appcore.RewriteDesktop(tt.spec, in, &out); err != nil {
 				t.Fatalf("failed to open expected path: %v", err)
 			}
 
@@ -54,13 +54,12 @@ func Test_RewriteDesktop(t *testing.T) {
 			if err2 != nil {
 				t.Fatalf("failed to open expected path: %v", err2)
 			}
-			assert.Equal(string(expected), out.String())
+			assert.Equal(t, string(expected), out.String())
 		})
 	}
 }
 
 func Test_transformExec(t *testing.T) {
-	assert := assert.New(t)
 	tests := []struct {
 		value       string
 		contID      string
@@ -103,20 +102,19 @@ func Test_transformExec(t *testing.T) {
 		},
 	}
 	for i, tt := range tests {
-		t.Run(fmt.Sprintf("case%d", i+1), func(_ *testing.T) {
-			ret := transformExec(tt.value, RewriteDesktopSpec{
+		t.Run(fmt.Sprintf("case%d", i+1), func(t *testing.T) {
+			ret := appcore.TransformExec(tt.value, appcore.RewriteDesktopSpec{
 				ContID:      tt.contID,
 				BinName:     tt.appName,
 				ExtraFlags:  tt.extraFlags,
 				ToolboxPath: tt.toolboxPath,
 			})
-			assert.Equal(tt.expected, ret)
+			assert.Equal(t, tt.expected, ret)
 		})
 	}
 }
 
 func Test_transformName(t *testing.T) {
-	assert := assert.New(t)
 	tests := []struct {
 		value    string
 		contID   string
@@ -128,18 +126,17 @@ func Test_transformName(t *testing.T) {
 		{value: "Firefox", contID: "test", label: "none", expected: "Firefox"},
 	}
 	for i, tt := range tests {
-		t.Run(fmt.Sprintf("case%d", i+1), func(_ *testing.T) {
-			ret := transformName(tt.value, RewriteDesktopSpec{
+		t.Run(fmt.Sprintf("case%d", i+1), func(t *testing.T) {
+			ret := appcore.TransformName(tt.value, appcore.RewriteDesktopSpec{
 				ContID:      tt.contID,
 				ExportLabel: tt.label,
 			})
-			assert.Equal(tt.expected, ret)
+			assert.Equal(t, tt.expected, ret)
 		})
 	}
 }
 
 func Test_transformIcon(t *testing.T) {
-	assert := assert.New(t)
 	tests := []struct {
 		value    string
 		appName  string
@@ -161,9 +158,9 @@ func Test_transformIcon(t *testing.T) {
 		},
 	}
 	for i, tt := range tests {
-		t.Run(fmt.Sprintf("case%d", i+1), func(_ *testing.T) {
-			ret := transformIcon(tt.value)
-			assert.Equal(tt.expected, ret)
+		t.Run(fmt.Sprintf("case%d", i+1), func(t *testing.T) {
+			ret := appcore.TransformIcon(tt.value)
+			assert.Equal(t, tt.expected, ret)
 		})
 	}
 }
