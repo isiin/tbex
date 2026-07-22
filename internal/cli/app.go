@@ -63,7 +63,7 @@ func NewAppCmd(env *env.Env, m *manifest.Manifest) *cobra.Command {
 		"exclude",
 		"e",
 		[]string{},
-		"exclude specific desktop file name (e.g. tbex app brave-browser --exclude com.brave)")
+		"exclude specific desktop file name (e.g. tbex app brave-browser -e com.brave)")
 	cmd.Flags().StringVar(
 		&extraFlags,
 		"extra-flags",
