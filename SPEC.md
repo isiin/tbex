@@ -1,17 +1,18 @@
 # SPEC
 This document details the precise behavior, flags, and file transformation policies of `tbex`.
 
-## Command Details
+---
+# Command Details
 
-### tbex app BIN_NAME [flags]
-Exports desktop and icon files of a GUI application from within a Toolbx container to the host.
+## tbex app BIN_NAME [flags]
+Exports desktop and icon files of a GUI application from within a Toolbx container to the host. Executes `update-desktop-database` upon success.
 
 #### BIN_NAME
-The name of the target binary to export.  
+The name of the target executable binary to export.  
 e.g., `firefox`, `brave-browser`
 
 #### flags
-- `-e, --exclude <string>`: Exclude specific desktop file names. (e.g., `tbex app brave-browser --exclude com.brave`)
+- `-e, --exclude <string>`: Exclude specific desktop file names. (e.g., `tbex app brave-browser -e com.brave`)
 - `--export-label <string>`: Label to add to the exported application name. Use "none" to disable. Defaults to `(on $container_name)`.
 - `--extra-flags <string>`: Extra flags to add to the `Exec` command.
 
@@ -32,11 +33,11 @@ e.g., `firefox`, `brave-browser`
 - **Structure**: Placed into `icons` and `pixmaps` while preserving the original subdirectory tree structure.
 - **Absolute Path Icons**: Icons specified with an absolute path are renamed to `[SHA256Sum of the path]-[original icon name]` and placed directly into `pixmaps`.
 
-### tbex bin BIN_PATH [flags]
+## tbex bin BIN_PATH [flags]
 Creates a wrapper script for a command inside a Toolbx container under the host's `$HOME/.local/bin`. 
 
 #### BIN_PATH
-The absolute path of the target binary inside the container to export.  
+The absolute path of the target executable binary inside the container to export.  
 e.g., `/usr/bin/nvim`
 
 #### flags
@@ -49,26 +50,26 @@ e.g., `/usr/bin/nvim`
 - **When run inside another Toolbx container**: Wrapped and executed via `flatpak-spawn --host toolbox run`.
 - **When run inside its own Toolbx container**: Executed directly via `BIN_PATH` without wrappers.
 
-### tbex unexport BIN_NAME|BIN_PATH
-Removes the files exported to the host, following manifest.
+## tbex unexport BIN_NAME|BIN_PATH
+Removes the files exported to the host, following manifest. Executes `update-desktop-database` upon success.
 
 #### BIN_NAME|BIN_PATH
 The exact name or path specified at the time of export.
 
-### tbex list [flags]
+## tbex list [flags]
 Lists all items currently exported to the host from the current container, following manifest.
 
 #### flags
 - `-l, --long`: use a long listing format.
 
-### tbex host list
+## tbex host list
 A management command executed on the host. Lists exported items across all containers, following manifest.
 
 #### flags
 - `-l, --long`: use a long listing format.
 
-### tbex host clean CONTAINER_NAME [flags]
-A management command executed on the host. Removes all exported files associated with the specified container, following manifest.
+## tbex host clean CONTAINER_NAME [flags]
+A management command executed on the host. Removes all exported files associated with the specified container, following manifest. Executes `update-desktop-database` upon success.
 
 #### CONTAINER_NAME
 The name of the target container.
@@ -76,7 +77,8 @@ The name of the target container.
 #### flags
 - `-y, --yes`: Automatically answer yes to all confirmation prompts.
 
-## Manifest
+---
+# Manifest
 tbex manages a simple database mapping the toolbox containers to the exported applications, located at $XDG_DATA_HOME/tbex/manifest.json.  
 e.g.
 ```json
@@ -101,7 +103,8 @@ e.g.
   }
 }
 ```
-## Verification
+---
+# Verification
 
 Confirmed to work seamlessly in the following environments:
 
