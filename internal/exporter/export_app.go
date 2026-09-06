@@ -40,25 +40,12 @@ func ExportApp(ctx context.Context, m *manifest.Manifest, param ExportAppParam) 
 	}
 
 	// Phase1. find
-	// find desktop files
-	containerDataDirs := []string{"/usr/local/share", "/usr/share"}
-	foundDesktops, desktopIcons, desktopDataDir, err := appcore.FindDesktops(
-		param.BinName, containerDataDirs, param.Excludes)
+	foundDesktops, foundIcons, err := findAppAssets(param)
 	if err != nil {
 		return err
 	}
 
-	if len(foundDesktops) < 1 {
-		return fmt.Errorf("desktop file for %s not found", param.BinName)
-	}
-
-	// find icon files
-	foundIcons, err := appcore.FindIcons(desktopDataDir, desktopIcons)
-	if err != nil {
-		return err
-	}
-
-	// Phase2. exort to cache dir
+	// Phase2. export to cache dir
 	tempDir, err := storage.PrepareTempDir(param.ContID)
 	if err != nil {
 		return err
@@ -121,7 +108,33 @@ func ExportApp(ctx context.Context, m *manifest.Manifest, param ExportAppParam) 
 	// run update-desktop-database
 	container.RunHostUpdateDesktopDatabase(ctx, param.ContID, os.Stderr)
 
+	// Update the timestamp on the top-level icon directory
+	if err = fsutil.Touch(filepath.Join(dataDir, "icons")); err != nil {
+		return err
+	}
+
 	return nil
+}
+
+func findAppAssets(param ExportAppParam) ([]appcore.FoundItem, []appcore.FoundItem, error) {
+	// find desktop files
+	containerDataDirs := []string{"/usr/local/share", "/usr/share"}
+	foundDesktops, desktopIcons, desktopDataDir, err := appcore.FindDesktops(
+		param.BinName, containerDataDirs, param.Excludes)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	if len(foundDesktops) < 1 {
+		return nil, nil, fmt.Errorf("desktop file for %s not found", param.BinName)
+	}
+
+	// find icon files
+	foundIcons, err := appcore.FindIcons(desktopDataDir, desktopIcons)
+	if err != nil {
+		return nil, nil, err
+	}
+	return foundDesktops, foundIcons, nil
 }
 
 func rewriteAndSaveDesktopFile(param ExportAppParam, src, dst string) error {
