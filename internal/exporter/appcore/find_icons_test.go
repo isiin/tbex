@@ -21,11 +21,11 @@ func Test_FindIcons(t *testing.T) {
 		expected   []appcore.FoundItem
 	}{
 		{
-			name:       "find both canonical and absolute path icons together",
+			name:       "find canonical icons",
 			searchPath: tp("/usr/share"),
 			icons: []string{
 				"firefox",
-				tp("/opt/Messy Editor/resources/icon.png"),
+				"vscode",
 			},
 			expected: []appcore.FoundItem{
 				// canonical icons
@@ -57,11 +57,25 @@ func Test_FindIcons(t *testing.T) {
 					SrcPath:     tp("/usr/share/icons/hicolor/symbolic/apps/firefox-symbolic.svg"),
 					DestRelPath: "icons/hicolor/symbolic/apps/firefox-symbolic.svg",
 				},
-				// absolute path icon
+				// legacy pixmaps icon
 				{
-					SrcPath: tp("/opt/Messy Editor/resources/icon.png"),
-					DestRelPath: filepath.Join("pixmaps",
-						appcore.CanonicalizeIconFileName(tp("/opt/Messy Editor/resources/icon.png"))),
+					SrcPath:     tp("/usr/share/pixmaps/vscode.png"),
+					DestRelPath: "icons/vscode.png",
+				},
+			},
+		},
+		{
+			name:       "find absolute path icons",
+			searchPath: tp("/usr/local/share"),
+			icons: []string{
+				// tarball firefox
+				tp("/opt/firefox/browser/chrome/icons/default/default128.png"),
+			},
+			expected: []appcore.FoundItem{
+				{
+					SrcPath: tp("/opt/firefox/browser/chrome/icons/default/default128.png"),
+					DestRelPath: filepath.Join("icons",
+						appcore.CanonicalizeIconFileName(tp("/opt/firefox/browser/chrome/icons/default/default128.png"))),
 				},
 			},
 		},

@@ -50,8 +50,24 @@ func findCanonicalIcons(dataDir string, icons []string) ([]FoundItem, error) {
 		return nil, err
 	}
 
-	for _, d := range []string{"icons/hicolor", "pixmaps"} {
-		result, scanErr := scanIconDir(dataDir, d, re)
+	// search icons/hicolor
+	{
+		result, scanErr := scanIconDir(dataDir, "icons/hicolor", re,
+			func(path string) (string, error) {
+				return filepath.Rel(dataDir, path)
+			})
+		if scanErr != nil {
+			return nil, scanErr
+		}
+		founds = append(founds, result...)
+	}
+
+	// search pixmaps
+	{
+		result, scanErr := scanIconDir(dataDir, "pixmaps", re,
+			func(path string) (string, error) {
+				return filepath.Join("icons", filepath.Base(path)), nil
+			})
 		if scanErr != nil {
 			return nil, scanErr
 		}
@@ -74,7 +90,8 @@ func newIconPattern(icons []string) (*regexp.Regexp, error) {
 	return re, err
 }
 
-func scanIconDir(dataDir, subDir string, re *regexp.Regexp) ([]FoundItem, error) {
+func scanIconDir(dataDir, subDir string, re *regexp.Regexp,
+	destRelPath func(string) (string, error)) ([]FoundItem, error) {
 	var founds []FoundItem
 
 	target := filepath.Join(dataDir, subDir)
@@ -88,7 +105,7 @@ func scanIconDir(dataDir, subDir string, re *regexp.Regexp) ([]FoundItem, error)
 		if !d.IsDir() {
 			submatches := re.FindStringSubmatch(d.Name())
 			if len(submatches) > 1 {
-				destination, relErr := filepath.Rel(dataDir, path)
+				destination, relErr := destRelPath(path)
 				if relErr != nil {
 					return relErr
 				}
@@ -124,7 +141,7 @@ func findAbsPathIcons(icons []string) ([]FoundItem, error) {
 			}
 			result = append(result, FoundItem{
 				SrcPath:     icon,
-				DestRelPath: filepath.Join("pixmaps", canonicalizeIconFileName(icon)),
+				DestRelPath: filepath.Join("icons", canonicalizeIconFileName(icon)),
 			})
 		}
 	}

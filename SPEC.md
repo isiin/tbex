@@ -29,9 +29,11 @@ e.g., `firefox`, `brave-browser`
 #### Icon File Export Policy
 - **Search Range**: `icons/hicolor` and `pixmaps` directories inside the `share` directory that contains the source desktop file.
 - **Targets**: All files that start with the value of the target desktop file's `Icon` key.
-- **Destination**: `$XDG_DATA_HOME/tbex/CONTAINER_NAME/icons` and `pixmaps`
-- **Structure**: Placed into `icons` and `pixmaps` while preserving the original subdirectory tree structure.
-- **Absolute Path Icons**: Icons specified with an absolute path are renamed to `[SHA256Sum of the path]-[original icon name]` and placed directly into `pixmaps`.
+- **Destination**: `$XDG_DATA_HOME/tbex/CONTAINER_NAME/icons`
+- **Structure**:
+  - Icons from `icons/hicolor` are placed into `icons/hicolor` preserving the original subdirectory tree structure.
+  - Icons from `pixmaps` are placed directly into `icons/` (as unthemed fallback icons).
+- **Absolute Path Icons**: Icons specified with an absolute path are renamed to `[SHA256Sum of the path]-[original icon name]` and placed directly into `icons/`.
 
 ## tbex bin BIN_PATH [flags]
 Creates a wrapper script for a command inside a Toolbx container under the host's `$HOME/.local/bin`. 
